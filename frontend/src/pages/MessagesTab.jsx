@@ -1,26 +1,71 @@
+// src/pages/components/messages/MessagesTab.jsx
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import './MessagesTab.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081';
 
+const Icons = {
+  Send: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <line x1="22" y1="2" x2="11" y2="13" />
+      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+    </svg>
+  ),
+  Message: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  ),
+  Clock: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  ),
+  Check: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  ),
+  Loading: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="12" cy="12" r="10" strokeDasharray="60" strokeDashoffset="20">
+        <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"/>
+      </circle>
+    </svg>
+  ),
+  User: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  ),
+  Inbox: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+      <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+    </svg>
+  )
+};
+
 export default function MessagesTab() {
-  const token  = localStorage.getItem('token');
+  const token = localStorage.getItem('token');
   const userId = Number(localStorage.getItem('userId'));
   const firstName = localStorage.getItem('firstName') || '';
 
-  const [conversations,    setConversations]    = useState([]);
-  const [activeConv,       setActiveConv]       = useState(null);
-  const [messages,         setMessages]         = useState([]);
-  const [input,            setInput]            = useState('');
-  const [loadingConvs,     setLoadingConvs]     = useState(true);
-  const [loadingMsgs,      setLoadingMsgs]      = useState(false);
-  const [sending,          setSending]          = useState(false);
-  const [unreadCount,      setUnreadCount]      = useState(0);
+  const [conversations, setConversations] = useState([]);
+  const [activeConv, setActiveConv] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState('');
+  const [loadingConvs, setLoadingConvs] = useState(true);
+  const [loadingMsgs, setLoadingMsgs] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const messagesEndRef = useRef(null);
 
-  // ── Charger toutes les conversations ────────────────────
   const fetchConversations = useCallback(async () => {
     try {
-      const res  = await fetch(`/api/messages/conversations/${userId}`, {
+      const res = await fetch(`${API_URL}/api/messages/conversations/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -34,25 +79,22 @@ export default function MessagesTab() {
     }
   }, [userId, token]);
 
-  // ── Charger messages d'une conversation ─────────────────
   const fetchMessages = useCallback(async (conv) => {
     if (!conv) return;
     setLoadingMsgs(true);
     try {
-      const res  = await fetch(
-        `/api/messages/${userId}/${conv.otherUserId}/${conv.projectId}`,
+      const res = await fetch(
+        `${API_URL}/api/messages/${userId}/${conv.otherUserId}/${conv.projectId}`,
         { headers: { Authorization: `Bearer ${token}` } }
       );
       const data = await res.json();
       setMessages(Array.isArray(data) ? data : []);
 
-      // Marque comme lu
       await fetch(
-        `/api/messages/read/${userId}/${conv.otherUserId}/${conv.projectId}`,
+        `${API_URL}/api/messages/read/${userId}/${conv.otherUserId}/${conv.projectId}`,
         { method: 'PUT', headers: { Authorization: `Bearer ${token}` } }
       );
 
-      // Met à jour la conv comme lue
       setConversations(prev =>
         prev.map(c =>
           c.otherUserId === conv.otherUserId && c.projectId === conv.projectId
@@ -61,7 +103,6 @@ export default function MessagesTab() {
         )
       );
       setUnreadCount(prev => Math.max(0, prev - 1));
-
     } catch {
       setMessages([]);
     } finally {
@@ -75,7 +116,6 @@ export default function MessagesTab() {
     return () => clearInterval(interval);
   }, [fetchConversations]);
 
-  // Polling messages actifs toutes les 5s
   useEffect(() => {
     if (!activeConv) return;
     fetchMessages(activeConv);
@@ -83,35 +123,32 @@ export default function MessagesTab() {
     return () => clearInterval(interval);
   }, [activeConv, fetchMessages]);
 
-  // Scroll vers le bas
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // ── Envoyer un message ───────────────────────────────────
   const sendMessage = async () => {
     if (!input.trim() || sending || !activeConv) return;
     setSending(true);
     const content = input.trim();
     setInput('');
     try {
-      const res = await fetch('/api/messages', {
+      const res = await fetch(`${API_URL}/api/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          senderId:   userId,
+          senderId: userId,
           receiverId: activeConv.otherUserId,
-          projectId:  activeConv.projectId,
+          projectId: activeConv.projectId,
           content,
         }),
       });
       const data = await res.json();
       setMessages(prev => [...prev, data]);
 
-      // Met à jour le dernier message dans la liste
       setConversations(prev =>
         prev.map(c =>
           c.otherUserId === activeConv.otherUserId && c.projectId === activeConv.projectId
@@ -121,7 +158,6 @@ export default function MessagesTab() {
       );
     } catch {
       setInput(content);
-      alert('Erreur envoi message.');
     } finally {
       setSending(false);
     }
@@ -137,8 +173,8 @@ export default function MessagesTab() {
   const getTimeAgo = (dateStr) => {
     if (!dateStr) return '';
     const diff = Math.floor((new Date() - new Date(dateStr)) / 1000);
-    if (diff < 60)    return 'À l\'instant';
-    if (diff < 3600)  return `${Math.floor(diff / 60)} min`;
+    if (diff < 60) return 'À l\'instant';
+    if (diff < 3600) return `${Math.floor(diff / 60)} min`;
     if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
     return new Date(dateStr).toLocaleDateString('fr-FR');
   };
@@ -147,376 +183,150 @@ export default function MessagesTab() {
     (name || '?').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
   const getColor = (id) => {
-    const colors = ['#1a56db','#7c3aed','#16a34a','#f59e0b','#ef4444','#06b6d4'];
+    const colors = ['#1a56db', '#7c3aed', '#16a34a', '#f59e0b', '#ef4444', '#06b6d4'];
     return colors[(id || 0) % colors.length];
   };
 
   return (
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: '300px 1fr',
-      height: 'calc(100vh - 130px)',
-      background: 'white',
-      borderRadius: 16,
-      overflow: 'hidden',
-      border: '1px solid #e2e8f0',
-      boxShadow: '0 4px 16px rgba(26,86,219,0.08)',
-    }}>
-
-      {/* ════ SIDEBAR CONVERSATIONS ════ */}
-      <div style={{
-        borderRight: '1px solid #e2e8f0',
-        display: 'flex',
-        flexDirection: 'column',
-        overflow: 'hidden',
-      }}>
-
-        {/* Header sidebar */}
-        <div style={{
-          padding: '1.25rem',
-          borderBottom: '1px solid #e2e8f0',
-          background: 'linear-gradient(135deg,#1e3a8a,#1a56db)',
-        }}>
-          <h2 style={{
-            fontFamily: 'Syne,sans-serif',
-            fontWeight: 800, fontSize: '1rem',
-            color: 'white', marginBottom: 4,
-            display: 'flex', alignItems: 'center', gap: 8,
-          }}>
-            💬 Messages
-            {unreadCount > 0 && (
-              <span style={{
-                background: '#ef4444', color: 'white',
-                borderRadius: '100px', padding: '1px 8px',
-                fontSize: '0.7rem', fontWeight: 700,
-              }}>
-                {unreadCount}
-              </span>
-            )}
-          </h2>
-          <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.78rem' }}>
-            {conversations.length} conversation(s)
-          </p>
-        </div>
-
-        {/* Liste conversations */}
-        <div style={{ flex: 1, overflowY: 'auto' }}>
-          {loadingConvs ? (
-            <div style={{ padding: '2rem', textAlign: 'center', color: '#64748b' }}>
-              <div className="cd-spinner" style={{ margin: '0 auto 0.5rem' }} />
-              Chargement…
-            </div>
-          ) : conversations.length === 0 ? (
-            <div style={{ padding: '2rem', textAlign: 'center', color: '#94a3b8' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>💬</div>
-              <div style={{ fontWeight: 600, color: '#64748b', marginBottom: 4 }}>
-                Aucune conversation
-              </div>
-              <div style={{ fontSize: '0.78rem' }}>
-                Vos échanges apparaîtront ici
-              </div>
-            </div>
-          ) : (
-            conversations.map((conv, i) => {
-              const isActive = activeConv?.otherUserId === conv.otherUserId
-                            && activeConv?.projectId   === conv.projectId;
-              const hasUnread = !conv.isRead && !conv.isMine;
-              const color = getColor(conv.otherUserId);
-
-              return (
-                <button
-                  key={i}
-                  onClick={() => { setActiveConv(conv); fetchMessages(conv); }}
-                  style={{
-                    width: '100%', textAlign: 'left',
-                    padding: '1rem 1.25rem',
-                    background: isActive ? '#eff6ff' : 'transparent',
-                    borderLeft: isActive ? '3px solid #1a56db' : '3px solid transparent',
-                    border: 'none', borderBottom: '1px solid #f1f5f9',
-                    cursor: 'pointer', transition: 'all 0.2s',
-                    display: 'flex', gap: '0.75rem', alignItems: 'center',
-                  }}
-                >
-                  {/* Avatar */}
-                  <div style={{
-                    width: 44, height: 44, borderRadius: '50%',
-                    background: color, color: 'white',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontFamily: 'Syne,sans-serif', fontWeight: 700,
-                    fontSize: '0.9rem', flexShrink: 0, position: 'relative',
-                  }}>
-                    {conv.otherPhoto ? (
-                      <img
-                        src={`${API_URL}${conv.otherPhoto}`}
-                        alt={conv.otherName}
-                        style={{ width: '100%', height: '100%',
-                          objectFit: 'cover', borderRadius: '50%' }}
-                        onError={e => { e.target.style.display = 'none'; }}
-                      />
-                    ) : getInitials(conv.otherName)}
-                    {hasUnread && (
-                      <div style={{
-                        position: 'absolute', top: 0, right: 0,
-                        width: 12, height: 12, borderRadius: '50%',
-                        background: '#ef4444', border: '2px solid white',
-                      }} />
-                    )}
-                  </div>
-
-                  {/* Infos */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{
-                      display: 'flex', justifyContent: 'space-between',
-                      alignItems: 'center', marginBottom: 2,
-                    }}>
-                      <span style={{
-                        fontWeight: hasUnread ? 700 : 600,
-                        fontSize: '0.875rem',
-                        color: isActive ? '#1a56db' : '#0f172a',
-                        whiteSpace: 'nowrap', overflow: 'hidden',
-                        textOverflow: 'ellipsis', maxWidth: 130,
-                      }}>
-                        {conv.otherName}
-                      </span>
-                      <span style={{ fontSize: '0.7rem', color: '#94a3b8', flexShrink: 0 }}>
-                        {getTimeAgo(conv.lastMessageAt)}
-                      </span>
-                    </div>
-                    <div style={{
-                      fontSize: '0.75rem', color: '#64748b',
-                      whiteSpace: 'nowrap', overflow: 'hidden',
-                      textOverflow: 'ellipsis', marginBottom: 2,
-                    }}>
-                      📋 {conv.projectTitle}
-                    </div>
-                    <div style={{
-                      fontSize: '0.78rem',
-                      color: hasUnread ? '#0f172a' : '#94a3b8',
-                      fontWeight: hasUnread ? 600 : 400,
-                      whiteSpace: 'nowrap', overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}>
-                      {conv.isMine ? '✓ Vous : ' : ''}{conv.lastMessage}
-                    </div>
-                  </div>
-                </button>
-              );
-            })
-          )}
-        </div>
-      </div>
-
-      {/* ════ ZONE CHAT ════ */}
-      {!activeConv ? (
-        <div style={{
-          display: 'flex', flexDirection: 'column',
-          alignItems: 'center', justifyContent: 'center',
-          color: '#94a3b8', gap: '0.75rem',
-          background: '#f8fafc',
-        }}>
-          <div style={{ fontSize: '4rem' }}>💬</div>
-          <div style={{ fontFamily: 'Syne,sans-serif', fontWeight: 700,
-            fontSize: '1.1rem', color: '#64748b' }}>
-            Sélectionnez une conversation
-          </div>
-          <div style={{ fontSize: '0.85rem' }}>
-            Choisissez un contact à gauche pour démarrer
-          </div>
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-
-          {/* Header chat */}
-          <div style={{
-            padding: '1rem 1.5rem',
-            borderBottom: '1px solid #e2e8f0',
-            display: 'flex', alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'white', flexShrink: 0,
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-              <div style={{
-                width: 42, height: 42, borderRadius: '50%',
-                background: getColor(activeConv.otherUserId),
-                color: 'white', display: 'flex',
-                alignItems: 'center', justifyContent: 'center',
-                fontFamily: 'Syne,sans-serif', fontWeight: 700,
-                fontSize: '0.9rem',
-              }}>
-                {activeConv.otherPhoto ? (
-                  <img
-                    src={`${API_URL}${activeConv.otherPhoto}`}
-                    alt={activeConv.otherName}
-                    style={{ width: '100%', height: '100%',
-                      objectFit: 'cover', borderRadius: '50%' }}
-                    onError={e => { e.target.style.display = 'none'; }}
-                  />
-                ) : getInitials(activeConv.otherName)}
-              </div>
-              <div>
-                <div style={{ fontFamily: 'Syne,sans-serif', fontWeight: 700,
-                  fontSize: '0.95rem', color: '#0f172a' }}>
-                  {activeConv.otherName}
-                </div>
-                <div style={{ fontSize: '0.75rem', color: '#64748b',
-                  display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 7, height: 7, borderRadius: '50%',
-                    background: '#16a34a', display: 'inline-block' }} />
-                  En ligne · 📋 {activeConv.projectTitle}
-                </div>
-              </div>
-            </div>
+    <div className="messages-tab">
+      <div className="messages-container">
+        {/* Sidebar conversations */}
+        <div className="messages-sidebar">
+          <div className="messages-sidebar__header">
+            <h2 className="messages-sidebar__title">
+              <Icons.Message />
+              Messages
+              {unreadCount > 0 && (
+                <span className="messages-sidebar__badge">{unreadCount > 9 ? '9+' : unreadCount}</span>
+              )}
+            </h2>
+            <p className="messages-sidebar__count">{conversations.length} conversation(s)</p>
           </div>
 
-          {/* Messages */}
-          <div style={{
-            flex: 1, overflowY: 'auto', padding: '1.25rem',
-            display: 'flex', flexDirection: 'column', gap: '0.85rem',
-            background: '#f8fafc',
-          }}>
-            {loadingMsgs ? (
-              <div style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>
-                <div className="cd-spinner" style={{ margin: '0 auto 0.5rem' }} />
-                Chargement…
-              </div>
-            ) : messages.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
-                <div style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>👋</div>
-                <div style={{ fontWeight: 600, color: '#64748b', marginBottom: 4 }}>
-                  Démarrez la conversation !
-                </div>
-                <div style={{ fontSize: '0.82rem' }}>
-                  Envoyez votre premier message à {activeConv.otherName}
-                </div>
+          <div className="messages-conversations">
+            {loadingConvs ? (
+              <div className="messages-loading"><Icons.Loading /><span>Chargement...</span></div>
+            ) : conversations.length === 0 ? (
+              <div className="messages-empty-small">
+                <Icons.Inbox />
+                <p>Aucune conversation</p>
               </div>
             ) : (
-              messages.map((msg, i) => {
-                const isMe = Number(msg.senderId) === userId;
-                const showDate = i === 0 || (
-                  new Date(msg.createdAt).toDateString() !==
-                  new Date(messages[i-1]?.createdAt).toDateString()
-                );
+              conversations.map((conv, i) => {
+                const isActive = activeConv?.otherUserId === conv.otherUserId &&
+                                activeConv?.projectId === conv.projectId;
+                const hasUnread = !conv.isRead && !conv.isMine;
+                const color = getColor(conv.otherUserId);
                 return (
-                  <React.Fragment key={msg.id || i}>
-                    {showDate && (
-                      <div style={{
-                        textAlign: 'center', fontSize: '0.72rem',
-                        color: '#94a3b8', padding: '0.5rem 0',
-                      }}>
-                        {new Date(msg.createdAt).toLocaleDateString('fr-FR', {
-                          weekday: 'long', day: 'numeric', month: 'long'
-                        })}
-                      </div>
-                    )}
-                    <div style={{
-                      display: 'flex',
-                      justifyContent: isMe ? 'flex-end' : 'flex-start',
-                      alignItems: 'flex-end', gap: '0.5rem',
-                    }}>
-                      {!isMe && (
-                        <div style={{
-                          width: 30, height: 30, borderRadius: '50%',
-                          background: getColor(activeConv.otherUserId),
-                          color: 'white', display: 'flex',
-                          alignItems: 'center', justifyContent: 'center',
-                          fontSize: '0.7rem', fontWeight: 700, flexShrink: 0,
-                        }}>
-                          {getInitials(activeConv.otherName)}
-                        </div>
-                      )}
-                      <div style={{ maxWidth: '70%' }}>
-                        <div style={{
-                          background: isMe
-                            ? 'linear-gradient(135deg,#1a56db,#3b82f6)'
-                            : 'white',
-                          color: isMe ? 'white' : '#0f172a',
-                          padding: '0.7rem 1rem',
-                          borderRadius: isMe
-                            ? '18px 18px 4px 18px'
-                            : '18px 18px 18px 4px',
-                          fontSize: '0.875rem', lineHeight: 1.5,
-                          boxShadow: isMe
-                            ? '0 2px 8px rgba(26,86,219,0.25)'
-                            : '0 1px 4px rgba(0,0,0,0.06)',
-                        }}>
-                          {msg.content}
-                        </div>
-                        <div style={{
-                          fontSize: '0.65rem', color: '#94a3b8',
-                          marginTop: 3, textAlign: isMe ? 'right' : 'left',
-                          paddingLeft: isMe ? 0 : '0.5rem',
-                        }}>
-                          {msg.createdAt
-                            ? new Date(msg.createdAt).toLocaleTimeString('fr-FR', {
-                                hour: '2-digit', minute: '2-digit'
-                              })
-                            : 'À l\'instant'}
-                          {isMe && ' ✓'}
-                        </div>
-                      </div>
-                      {isMe && (
-                        <div style={{
-                          width: 30, height: 30, borderRadius: '50%',
-                          background: 'linear-gradient(135deg,#1a56db,#3b82f6)',
-                          color: 'white', display: 'flex',
-                          alignItems: 'center', justifyContent: 'center',
-                          fontSize: '0.7rem', fontWeight: 700, flexShrink: 0,
-                        }}>
-                          {getInitials(firstName)}
-                        </div>
-                      )}
+                  <button
+                    key={i}
+                    className={`messages-conv-item ${isActive ? 'messages-conv-item--active' : ''}`}
+                    onClick={() => { setActiveConv(conv); fetchMessages(conv); }}
+                  >
+                    <div className="messages-conv-avatar" style={{ backgroundColor: color }}>
+                      {getInitials(conv.otherName)}
+                      {hasUnread && <div className="messages-conv-unread-dot" />}
                     </div>
-                  </React.Fragment>
+                    <div className="messages-conv-info">
+                      <div className="messages-conv-name">{conv.otherName}</div>
+                      <div className="messages-conv-project">📋 {conv.projectTitle}</div>
+                      <div className="messages-conv-last">{conv.isMine ? '✓ Vous : ' : ''}{conv.lastMessage}</div>
+                    </div>
+                    <div className="messages-conv-time">{getTimeAgo(conv.lastMessageAt)}</div>
+                  </button>
                 );
               })
             )}
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Input */}
-          <div style={{
-            padding: '1rem 1.25rem',
-            borderTop: '1px solid #e2e8f0',
-            display: 'flex', gap: '0.75rem',
-            alignItems: 'flex-end', background: 'white',
-            flexShrink: 0,
-          }}>
-            <textarea
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={handleKey}
-              placeholder={`Message à ${activeConv.otherName}…`}
-              rows={2}
-              style={{
-                flex: 1, padding: '0.7rem 1rem',
-                border: '1.5px solid #e2e8f0', borderRadius: 12,
-                fontFamily: 'DM Sans,sans-serif', fontSize: '0.875rem',
-                color: '#0f172a', outline: 'none', resize: 'none',
-                transition: 'border-color 0.2s',
-              }}
-              onFocus={e => e.target.style.borderColor = '#1a56db'}
-              onBlur={e => e.target.style.borderColor = '#e2e8f0'}
-            />
-            <button
-              onClick={sendMessage}
-              disabled={!input.trim() || sending}
-              style={{
-                width: 46, height: 46, borderRadius: '50%',
-                background: !input.trim() || sending
-                  ? '#e2e8f0' : 'linear-gradient(135deg,#1a56db,#3b82f6)',
-                border: 'none',
-                cursor: !input.trim() || sending ? 'not-allowed' : 'pointer',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: '1.1rem', transition: 'all 0.2s', flexShrink: 0,
-                boxShadow: !input.trim() || sending
-                  ? 'none' : '0 4px 12px rgba(26,86,219,0.3)',
-              }}
-            >
-              {sending ? '⏳' : '🚀'}
-            </button>
           </div>
         </div>
-      )}
+
+        {/* Zone chat */}
+        {!activeConv ? (
+          <div className="messages-empty">
+            <Icons.Message />
+            <h3>Sélectionnez une conversation</h3>
+            <p>Choisissez un contact à gauche pour démarrer</p>
+          </div>
+        ) : (
+          <div className="messages-chat">
+            <div className="messages-chat__header">
+              <div className="messages-chat__avatar" style={{ backgroundColor: getColor(activeConv.otherUserId) }}>
+                {getInitials(activeConv.otherName)}
+              </div>
+              <div className="messages-chat__info">
+                <div className="messages-chat__name">{activeConv.otherName}</div>
+                <div className="messages-chat__project">📋 {activeConv.projectTitle}</div>
+              </div>
+            </div>
+
+            <div className="messages-chat__messages">
+              {loadingMsgs ? (
+                <div className="messages-loading"><Icons.Loading /><span>Chargement...</span></div>
+              ) : messages.length === 0 ? (
+                <div className="messages-chat-empty">
+                  <Icons.Message />
+                  <p>Démarrez la conversation !</p>
+                </div>
+              ) : (
+                messages.map((msg, i) => {
+                  const isMe = Number(msg.senderId) === userId;
+                  const showDate = i === 0 || (
+                    new Date(msg.createdAt).toDateString() !==
+                    new Date(messages[i - 1]?.createdAt).toDateString()
+                  );
+                  return (
+                    <React.Fragment key={msg.id || i}>
+                      {showDate && (
+                        <div className="messages-date-sep">
+                          {new Date(msg.createdAt).toLocaleDateString('fr-FR', {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long'
+                          })}
+                        </div>
+                      )}
+                      <div className={`messages-msg messages-msg--${isMe ? 'me' : 'other'}`}>
+                        <div className="messages-msg__bubble">
+                          <div className="messages-msg__text">{msg.content}</div>
+                          <div className="messages-msg__time">
+                            {new Date(msg.createdAt).toLocaleTimeString('fr-FR', {
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                            {isMe && <Icons.Check />}
+                          </div>
+                        </div>
+                      </div>
+                    </React.Fragment>
+                  );
+                })
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+
+            <div className="messages-chat__input">
+              <textarea
+                className="messages-chat__textarea"
+                placeholder={`Message à ${activeConv.otherName}... (Entrée pour envoyer)`}
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={handleKey}
+                rows={1}
+              />
+              <button
+                className={`messages-chat__send ${!input.trim() || sending ? 'disabled' : ''}`}
+                onClick={sendMessage}
+                disabled={!input.trim() || sending}
+              >
+                {sending ? <Icons.Loading /> : <Icons.Send />}
+              </button>
+            </div>
+            <p className="messages-chat__hint">
+              Entrée pour envoyer · Shift+Entrée pour nouvelle ligne
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

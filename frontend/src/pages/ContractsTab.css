@@ -1,0 +1,203 @@
+/* ContractsTab.css - Version avec SVG uniquement */
+.ct-wrapper {
+  display: block;
+  width: 100%;
+}
+
+.ct-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 0 0.5rem;
+}
+
+.ct-header__title {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0.25rem;
+}
+
+.ct-header__title svg {
+  width: 28px;
+  height: 28px;
+  color: #d4af37;
+}
+
+.ct-header__sub {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.ct-card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+
+.ct-card__item {
+  padding: 1.25rem;
+  border-bottom: 1px solid #e2e8f0;
+  transition: all 0.2s;
+}
+
+.ct-card__item:hover {
+  background: #f8fafc;
+}
+
+.ct-card__item:last-child {
+  border-bottom: none;
+}
+
+.ct-card__content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.ct-card__left {
+  flex: 1;
+  min-width: 200px;
+}
+
+.ct-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.5rem;
+}
+
+.ct-card__client {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-bottom: 0.25rem;
+}
+
+.ct-card__client svg {
+  width: 14px;
+  height: 14px;
+  color: #64748b;
+}
+
+.ct-card__date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.ct-card__date svg {
+  width: 12px;
+  height: 12px;
+}
+
+.ct-card__right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.ct-card__price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #d4af37;
+  margin-bottom: 0.5rem;
+}
+
+.ct-card__price svg {
+  width: 20px;
+  height: 20px;
+  color: #d4af37;
+}
+
+.ct-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.ct-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.ct-empty {
+  text-align: center;
+  padding: 3rem;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+}
+
+.ct-empty__icon svg {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 1rem;
+  color: #94a3b8;
+}
+
+.ct-empty h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.5rem;
+}
+
+.ct-empty p {
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.ct-spinner {
+  width: 32px;
+  height: 32px;
+  border: 2px solid #e2e8f0;
+  border-top-color: #1a56db;
+  border-radius: 50%;
+  animation: ct-spin 0.8s linear infinite;
+  margin: 0 auto 1rem;
+}
+
+@keyframes ct-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 640px) {
+  .ct-card__content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ct-card__right {
+    text-align: left;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ct-card__price {
+    margin-bottom: 0;
+  }
+}

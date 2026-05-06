@@ -2,6 +2,7 @@ package com.freelance.freelanceProject.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -39,4 +40,19 @@ public class FreelanceProfile {
     private String bio;
 
     private Boolean verified = false;
+
+    // ✅ AJOUTER createdAt
+    @Builder.Default
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
+
+    @PrePersist
+    protected void onCreate() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (verified == null) {
+            verified = false;
+        }
+    }
 }

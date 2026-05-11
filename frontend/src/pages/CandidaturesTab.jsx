@@ -1,20 +1,108 @@
-// CandidaturesTab.jsx - Version complète pour le dashboard client
+// CandidaturesTab.jsx - Version modifiée sans emojis et avec icônes SVG harmonisées
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import './CandidaturesTab.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081';
 
+// ==================== SVG ICONS ====================
+const Icons = {
+  Folder: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="18" height="18">
+      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+    </svg>
+  ),
+  Briefcase: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
+      <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+    </svg>
+  ),
+  Search: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="18" height="18">
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  ),
+  Chat: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+    </svg>
+  ),
+  Back: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
+      <line x1="19" y1="12" x2="5" y2="12" />
+      <polyline points="12 19 5 12 12 5" />
+    </svg>
+  ),
+  Check: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="12" height="12">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  ),
+  X: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="12" height="12">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  ),
+  Clock: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="12" height="12">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  ),
+  DollarSign: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
+      <line x1="12" y1="1" x2="12" y2="23" />
+      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+    </svg>
+  ),
+  Calendar: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="12" height="12">
+      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+      <line x1="16" y1="2" x2="16" y2="6" />
+      <line x1="8" y1="2" x2="8" y2="6" />
+      <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+  ),
+  Send: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14">
+      <line x1="22" y1="2" x2="11" y2="13" />
+      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+    </svg>
+  ),
+  User: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="14" height="14">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  ),
+  Inbox: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="40" height="40">
+      <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+      <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+    </svg>
+  ),
+  Loading: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="24" height="24">
+      <circle cx="12" cy="12" r="10" strokeDasharray="60" strokeDashoffset="20">
+        <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite" />
+      </circle>
+    </svg>
+  )
+};
+
 const STATUS_STYLES = {
-  PENDING:  { bg: '#fef3c7', color: '#d97706', label: 'En attente', icon: '⏳' },
-  ACCEPTED: { bg: '#dcfce7', color: '#16a34a', label: 'Acceptée',   icon: '✅' },
-  REJECTED: { bg: '#fef2f2', color: '#dc2626', label: 'Refusée',    icon: '❌' },
+  PENDING:  { bg: '#fef3c7', color: '#d97706', label: 'En attente' },
+  ACCEPTED: { bg: '#dcfce7', color: '#16a34a', label: 'Acceptee' },
+  REJECTED: { bg: '#fef2f2', color: '#dc2626', label: 'Refusee' },
 };
 
 const PROJECT_STATUS = {
-  OUVERT:   { dot: '#16a34a', label: 'Ouvert', icon: '🟢' },
-  EN_COURS: { dot: '#1a56db', label: 'En cours', icon: '🔵' },
-  EN_REVUE: { dot: '#7c3aed', label: 'En revue', icon: '🟣' },
-  TERMINE:  { dot: '#94a3b8', label: 'Terminé', icon: '⚪' },
+  OUVERT:   { dot: '#16a34a', label: 'Ouvert' },
+  EN_COURS: { dot: '#1a56db', label: 'En cours' },
+  EN_REVUE: { dot: '#7c3aed', label: 'En revue' },
+  TERMINE:  { dot: '#94a3b8', label: 'Termine' },
 };
 
 export default function CandidaturesTab() {
@@ -102,7 +190,7 @@ export default function CandidaturesTab() {
       setProposals(prev =>
         prev.map(p => p.id === proposalId ? { ...p, status: 'ACCEPTED' } : p)
       );
-      setSuccessMsg('✅ Candidature acceptée avec succès !');
+      setSuccessMsg('Candidature acceptee avec succes');
       setTimeout(() => setSuccessMsg(''), 3000);
 
       // Rafraîchir les projets pour mettre à jour le statut
@@ -132,7 +220,7 @@ export default function CandidaturesTab() {
       setProposals(prev =>
         prev.map(p => p.id === proposalId ? { ...p, status: 'REJECTED' } : p)
       );
-      setSuccessMsg('❌ Candidature refusée');
+      setSuccessMsg('Candidature refusee');
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch {
       setErrorMsg('Erreur lors du refus');
@@ -158,7 +246,7 @@ export default function CandidaturesTab() {
       setProposals(prev =>
         prev.map(p => p.id === proposalId ? { ...p, status: 'PENDING' } : p)
       );
-      setSuccessMsg('🔄 Candidature remise en attente');
+      setSuccessMsg('Candidature remise en attente');
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch {
       setErrorMsg('Erreur lors de la reconsideration');
@@ -192,12 +280,14 @@ export default function CandidaturesTab() {
       {/* Messages de succès/erreur */}
       {successMsg && (
         <div className="candidatures-toast candidatures-toast--success">
-          {successMsg}
+          <Icons.Check />
+          <span>{successMsg}</span>
         </div>
       )}
       {errorMsg && (
         <div className="candidatures-toast candidatures-toast--error">
-          ⚠️ {errorMsg}
+          <Icons.X />
+          <span>{errorMsg}</span>
         </div>
       )}
 
@@ -205,30 +295,30 @@ export default function CandidaturesTab() {
       <div className="candidatures-header">
         <div>
           <h1 className="candidatures-header__title">
-            <svg className="candidatures-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-              <path d="M12 11v6" />
-              <path d="M9 14h6" />
-            </svg>
-            Candidatures reçues
+            <Icons.Folder />
+            Candidatures recues
           </h1>
           <p className="candidatures-header__sub">
-            Gérez les propositions de vos freelances pour chaque projet
+            Gerez les propositions de vos freelances pour chaque projet
           </p>
         </div>
         <div className="candidatures-stats">
           <div className="candidatures-stat candidatures-stat--pending">
-            <span className="candidatures-stat__icon">⏳</span>
+            <span className="candidatures-stat__icon">
+              <Icons.Clock />
+            </span>
             <div>
               <div className="candidatures-stat__value">{pendingCount}</div>
               <div className="candidatures-stat__label">En attente</div>
             </div>
           </div>
           <div className="candidatures-stat candidatures-stat--accepted">
-            <span className="candidatures-stat__icon">✅</span>
+            <span className="candidatures-stat__icon">
+              <Icons.Check />
+            </span>
             <div>
               <div className="candidatures-stat__value">{acceptedCount}</div>
-              <div className="candidatures-stat__label">Acceptées</div>
+              <div className="candidatures-stat__label">Acceptees</div>
             </div>
           </div>
         </div>
@@ -240,10 +330,7 @@ export default function CandidaturesTab() {
         {/* Sidebar projets */}
         <aside className="candidatures-sidebar">
           <div className="candidatures-sidebar__title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-              <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-            </svg>
+            <Icons.Briefcase />
             Mes projets
           </div>
 
@@ -254,7 +341,7 @@ export default function CandidaturesTab() {
             </div>
           ) : projects.length === 0 ? (
             <div className="candidatures-empty-sm">
-              <span>📭</span>
+              <Icons.Inbox />
               <p>Aucun projet</p>
             </div>
           ) : (
@@ -282,8 +369,12 @@ export default function CandidaturesTab() {
                       />
                     </div>
                     <div className="candidatures-project-item__meta">
-                      <span>💰 {project.budget} DT</span>
-                      <span>📁 {project.category}</span>
+                      <span>
+                        <Icons.DollarSign /> {project.budget} DT
+                      </span>
+                      <span>
+                        <Icons.Briefcase /> {project.category}
+                      </span>
                     </div>
                   </button>
                 );
@@ -296,8 +387,10 @@ export default function CandidaturesTab() {
         <main className="candidatures-main">
           {!selectedProj ? (
             <div className="candidatures-empty">
-              <div className="candidatures-empty__icon">📂</div>
-              <h3 className="candidatures-empty__title">Sélectionnez un projet</h3>
+              <div className="candidatures-empty__icon">
+                <Icons.Folder />
+              </div>
+              <h3 className="candidatures-empty__title">Selectionnez un projet</h3>
               <p className="candidatures-empty__sub">
                 Cliquez sur un projet dans la liste de gauche pour voir ses candidatures
               </p>
@@ -312,7 +405,7 @@ export default function CandidaturesTab() {
             />
           ) : (
             <>
-              {/* Bannière projet */}
+              {/* Banniere projet */}
               <div className="candidatures-project-banner">
                 <div className="candidatures-project-banner__info">
                   <div className="candidatures-project-banner__category">
@@ -322,12 +415,12 @@ export default function CandidaturesTab() {
                     {selectedProj.title}
                   </h2>
                   <div className="candidatures-project-banner__meta">
-                    <span>💰 {selectedProj.budget} DT</span>
+                    <span><Icons.DollarSign /> {selectedProj.budget} DT</span>
                     {selectedProj.deadline && (
-                      <span>📅 {new Date(selectedProj.deadline).toLocaleDateString('fr-FR')}</span>
+                      <span><Icons.Calendar /> {new Date(selectedProj.deadline).toLocaleDateString('fr-FR')}</span>
                     )}
                     {selectedProj.duration && (
-                      <span>⏱️ {selectedProj.duration}</span>
+                      <span><Icons.Clock /> {selectedProj.duration}</span>
                     )}
                   </div>
                 </div>
@@ -340,10 +433,7 @@ export default function CandidaturesTab() {
               {/* Filtres */}
               <div className="candidatures-filters">
                 <div className="candidatures-search">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
+                  <Icons.Search />
                   <input
                     type="text"
                     className="candidatures-search__input"
@@ -359,10 +449,10 @@ export default function CandidaturesTab() {
                       className={`candidatures-chip ${filterStatus === status ? 'candidatures-chip--active' : ''}`}
                       onClick={() => setFilterStatus(status)}
                     >
-                      {status === 'Tous' && '📋 Tous'}
-                      {status === 'PENDING' && '⏳ En attente'}
-                      {status === 'ACCEPTED' && '✅ Acceptées'}
-                      {status === 'REJECTED' && '❌ Refusées'}
+                      {status === 'Tous' && 'Tous'}
+                      {status === 'PENDING' && 'En attente'}
+                      {status === 'ACCEPTED' && 'Acceptees'}
+                      {status === 'REJECTED' && 'Refusees'}
                     </button>
                   ))}
                 </div>
@@ -371,17 +461,19 @@ export default function CandidaturesTab() {
               {/* Liste des candidatures */}
               {loadingProp ? (
                 <div className="candidatures-loading">
-                  <div className="candidatures-spinner" />
+                  <Icons.Loading />
                   <span>Chargement des candidatures...</span>
                 </div>
               ) : filteredProposals.length === 0 ? (
                 <div className="candidatures-empty candidatures-empty--inline">
-                  <div className="candidatures-empty__icon">📭</div>
+                  <div className="candidatures-empty__icon">
+                    <Icons.Inbox />
+                  </div>
                   <h3 className="candidatures-empty__title">Aucune candidature</h3>
                   <p className="candidatures-empty__sub">
                     {proposals.length === 0
-                      ? 'Aucun freelance n\'a encore postulé à ce projet'
-                      : 'Aucune candidature ne correspond à vos filtres'}
+                      ? 'Aucun freelance n\'a encore postule a ce projet'
+                      : 'Aucune candidature ne correspond a vos filtres'}
                   </p>
                 </div>
               ) : (
@@ -440,7 +532,7 @@ function ProposalCard({ proposal, rank, onAccept, onReject, onReconsider, onChat
               {proposal.freelanceName || `Freelance #${proposal.freelanceId}`}
             </div>
             <div className="candidatures-freelance-info__price">
-              💰 {proposal.price?.toLocaleString('fr-FR')} DT
+              <Icons.DollarSign /> {proposal.price?.toLocaleString('fr-FR')} DT
             </div>
           </div>
         </div>
@@ -456,21 +548,21 @@ function ProposalCard({ proposal, rank, onAccept, onReject, onReconsider, onChat
             </button>
           )}
           <div className="candidatures-card__date">
-            🕐 {proposal.createdAt
+            <Icons.Clock /> {proposal.createdAt
               ? new Date(proposal.createdAt).toLocaleString('fr-FR', {
                   day: 'numeric',
                   month: 'short',
                   hour: '2-digit',
                   minute: '2-digit'
                 })
-              : 'Récemment'}
+              : 'Recement'}
           </div>
         </div>
 
         {/* Partie droite - Actions */}
         <div className="candidatures-card__right">
           <span className="candidatures-status" style={{ backgroundColor: status.bg, color: status.color }}>
-            {status.icon} {status.label}
+            {status.label}
           </span>
 
           <div className="candidatures-actions">
@@ -479,9 +571,7 @@ function ProposalCard({ proposal, rank, onAccept, onReject, onReconsider, onChat
               onClick={onChat}
               disabled={isLoading}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-              </svg>
+              <Icons.Chat />
               Chat
             </button>
 
@@ -492,14 +582,16 @@ function ProposalCard({ proposal, rank, onAccept, onReject, onReconsider, onChat
                   onClick={onAccept}
                   disabled={isLoading}
                 >
-                  {isLoading ? '⏳' : '✅ Accepter'}
+                  <Icons.Check />
+                  Accepter
                 </button>
                 <button
                   className="candidatures-btn candidatures-btn--reject"
                   onClick={onReject}
                   disabled={isLoading}
                 >
-                  {isLoading ? '⏳' : '❌ Refuser'}
+                  <Icons.X />
+                  Refuser
                 </button>
               </>
             )}
@@ -510,6 +602,7 @@ function ProposalCard({ proposal, rank, onAccept, onReject, onReconsider, onChat
                 onClick={onReject}
                 disabled={isLoading}
               >
+                <Icons.X />
                 Annuler
               </button>
             )}
@@ -520,7 +613,8 @@ function ProposalCard({ proposal, rank, onAccept, onReject, onReconsider, onChat
                 onClick={onReconsider}
                 disabled={isLoading}
               >
-                🔄 Reconsidérer
+                <Icons.Check />
+                Reconsiderer
               </button>
             )}
           </div>
@@ -612,10 +706,7 @@ function ChatView({ proposal, project, token, onClose, onRefresh }) {
     <div className="candidatures-chat">
       <div className="candidatures-chat__header">
         <button className="candidatures-chat__back" onClick={onClose}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <line x1="19" y1="12" x2="5" y2="12" />
-            <polyline points="12 19 5 12 12 5" />
-          </svg>
+          <Icons.Back />
           Retour
         </button>
         <div className="candidatures-chat__peer">
@@ -625,10 +716,7 @@ function ChatView({ proposal, project, token, onClose, onRefresh }) {
           <div>
             <div className="candidatures-chat__peer-name">{freelanceName}</div>
             <div className="candidatures-chat__peer-project">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" width="12" height="12">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-              </svg>
+              <Icons.Briefcase />
               {project.title}
             </div>
           </div>
@@ -638,13 +726,15 @@ function ChatView({ proposal, project, token, onClose, onRefresh }) {
       <div className="candidatures-chat__messages">
         {loading ? (
           <div className="candidatures-chat__loading">
-            <div className="candidatures-spinner" />
+            <Icons.Loading />
             <span>Chargement des messages...</span>
           </div>
         ) : messages.length === 0 ? (
           <div className="candidatures-chat__empty">
-            <div className="candidatures-chat__empty-icon">👋</div>
-            <p>Démarrez la conversation avec {freelanceName}</p>
+            <div className="candidatures-chat__empty-icon">
+              <Icons.Chat />
+            </div>
+            <p>Demarrez la conversation avec {freelanceName}</p>
           </div>
         ) : (
           messages.map(msg => {
@@ -664,7 +754,7 @@ function ChatView({ proposal, project, token, onClose, onRefresh }) {
                           hour: '2-digit',
                           minute: '2-digit',
                         })
-                      : 'À l\'instant'}
+                      : "A l'instant"}
                   </div>
                 </div>
               </div>
@@ -678,7 +768,7 @@ function ChatView({ proposal, project, token, onClose, onRefresh }) {
         <div className="candidatures-chat__input-wrapper">
           <textarea
             className="candidatures-chat__textarea"
-            placeholder={`Message à ${freelanceName}... (Entrée pour envoyer)`}
+            placeholder={`Message a ${freelanceName}... (Entree pour envoyer)`}
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKey}
@@ -689,11 +779,11 @@ function ChatView({ proposal, project, token, onClose, onRefresh }) {
             onClick={sendMessage}
             disabled={!input.trim() || sending}
           >
-            {sending ? '⏳' : '➤'}
+            <Icons.Send />
           </button>
         </div>
         <p className="candidatures-chat__hint">
-          Entrée pour envoyer · Shift+Entrée pour nouvelle ligne
+          Entree pour envoyer · Shift+Entree pour nouvelle ligne
         </p>
       </div>
     </div>

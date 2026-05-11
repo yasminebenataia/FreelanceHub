@@ -10,12 +10,8 @@ import com.freelance.freelanceProject.entity.FreelanceProfile;
 import com.freelance.freelanceProject.repository.FreelanceProfileRepository;
 import com.freelance.freelanceProject.service.GroqFreelanceService;
 
+import java.util.Comparator;
 import java.util.Map;
-
-// Ajoute ces imports
-import com.freelance.freelanceProject.entity.FreelanceProfile;
-import com.freelance.freelanceProject.repository.FreelanceProfileRepository;
-import com.freelance.freelanceProject.service.GroqFreelanceService;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,18 +22,14 @@ import java.util.stream.Collectors;
 public class ProfileController {
 
     private final ProfileService profileService;
-
-    // Ajoute cette injection dans la classe
     private final FreelanceProfileRepository freelanceProfileRepository;
     private final GroqFreelanceService groqFreelanceService;
 
-    // GET /api/profile/{userId}
     @GetMapping("/{userId}")
     public ResponseEntity<Map<String, Object>> getProfile(@PathVariable Long userId) {
         return ResponseEntity.ok(profileService.getProfile(userId));
     }
 
-    // PUT /api/profile/{userId}
     @PutMapping("/{userId}")
     public ResponseEntity<?> updateProfile(
             @PathVariable Long userId,
@@ -49,7 +41,6 @@ public class ProfileController {
         }
     }
 
-    // POST /api/profile/{userId}/photo
     @PostMapping("/{userId}/photo")
     public ResponseEntity<?> uploadPhoto(
             @PathVariable Long userId,
@@ -62,7 +53,6 @@ public class ProfileController {
         }
     }
 
-    // ── GET /api/profile/freelancers ─ Tous les freelances ──
     @GetMapping("/freelancers")
     public ResponseEntity<?> getAllFreelancers(
             @RequestParam(required = false) String search,
@@ -70,7 +60,6 @@ public class ProfileController {
 
         List<FreelanceProfile> profiles = freelanceProfileRepository.findAll();
 
-        // Filtre search
         if (search != null && !search.isBlank()) {
             String q = search.toLowerCase();
             profiles = profiles.stream()
@@ -84,7 +73,6 @@ public class ProfileController {
                     .collect(Collectors.toList());
         }
 
-        // Filtre domaine
         if (domain != null && !domain.isBlank() && !domain.equals("Tous")) {
             profiles = profiles.stream()
                     .filter(p -> domain.equals(p.getMainDomain()))
@@ -94,32 +82,36 @@ public class ProfileController {
         return ResponseEntity.ok(profiles.stream().map(this::freelanceToMap).toList());
     }
 
-    // ── GET /api/profile/freelancers/recommendations/{clientId} ──
     @GetMapping("/freelancers/recommendations/{clientId}")
     public ResponseEntity<?> getRecommendedFreelancers(@PathVariable Long clientId) {
-        List<FreelanceProfile> profiles = freelanceProfileRepository.findAll();
-        if (profiles.isEmpty()) return ResponseEntity.ok(List.of());
+        List<FreelanceProfile> allFreelancers = freelanceProfileRepository.findAll();
 
-        List<Long> recommendedIds = groqFreelanceService.getRecommendedFreelancerIds(clientId, profiles);
+        System.out.println("=== RECOMMENDATIONS IA ===");
+        System.out.println("Client ID: " + clientId);
+        System.out.println("Total freelancers in DB: " + allFreelancers.size());
+        allFreelancers.forEach(f -> System.out.println("  - ID:" + f.getId() + " | " + f.getUser().getFirstName() + " | Domain:" + f.getMainDomain()));
 
-        if (recommendedIds.isEmpty()) {
-            return ResponseEntity.ok(
-                    profiles.stream().limit(3).map(this::freelanceToMap).toList()
-            );
+        if (allFreelancers.isEmpty()) {
+            return ResponseEntity.ok(List.of());
         }
 
-        List<java.util.Map<String, Object>> result = recommendedIds.stream()
-                .map(id -> profiles.stream()
-                        .filter(p -> p.getId().equals(id))
-                        .findFirst().orElse(null))
-                .filter(java.util.Objects::nonNull)
+        List<Long> recommendedIds = groqFreelanceService.getRecommendedFreelancerIds(clientId, allFreelancers);
+
+        System.out.println("Recommended IDs from IA: " + recommendedIds);
+
+        List<Map<String, Object>> result = allFreelancers.stream()
+                .filter(f -> recommendedIds.contains(f.getId()))
+                .sorted(Comparator.comparingInt(f -> recommendedIds.indexOf(f.getId())))
+                .limit(5)
                 .map(this::freelanceToMap)
-                .toList();
+                .collect(Collectors.toList());
+
+        System.out.println("Final result count: " + result.size());
+        System.out.println("==========================");
 
         return ResponseEntity.ok(result);
     }
 
-    // ── Helper ──────────────────────────────────────────────
     private java.util.Map<String, Object> freelanceToMap(FreelanceProfile p) {
         java.util.HashMap<String, Object> map = new java.util.HashMap<>();
         map.put("id",              p.getId());

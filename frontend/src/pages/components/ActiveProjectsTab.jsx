@@ -402,13 +402,8 @@ export default function ActiveProjectsTab({ onStatusChange }) {
             <Icons.DollarSign />
             <span>{formatCurrency(stats.totalEarnings)}</span>
           </div>
-          <div className="apt-stat-badge apt-stat-badge--progress">
-            <Icons.TrendingUp />
-            <span>Progression moyenne: {Math.round(stats.averageProgress)}%</span>
-          </div>
-          <button className="apt-refresh-btn" onClick={fetchAllContracts} title="Rafraîchir">
-            <Icons.Refresh />
-          </button>
+
+
         </div>
       </div>
 

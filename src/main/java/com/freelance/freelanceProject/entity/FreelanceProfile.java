@@ -7,7 +7,11 @@ import java.util.List;
 
 @Entity
 @Table(name = "freelance_profiles")
-@Data @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class FreelanceProfile {
 
     @Id
@@ -39,20 +43,22 @@ public class FreelanceProfile {
     @Column(columnDefinition = "TEXT")
     private String bio;
 
-    private Boolean verified = false;
+    private Boolean verified;
 
-    // ✅ AJOUTER createdAt
-    @Builder.Default
+    @Column(name = "availability_status")
+    private String availabilityStatus;
+
+    @Column(name = "max_concurrent_projects")
+    private Integer maxConcurrentProjects;
+
     @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
-        if (createdAt == null) {
-            createdAt = LocalDateTime.now();
-        }
-        if (verified == null) {
-            verified = false;
-        }
+        if (createdAt == null) createdAt = LocalDateTime.now();
+        if (verified == null) verified = false;
+        if (availabilityStatus == null) availabilityStatus = "AVAILABLE";
+        if (maxConcurrentProjects == null) maxConcurrentProjects = 3;
     }
 }

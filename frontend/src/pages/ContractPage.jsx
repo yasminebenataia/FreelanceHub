@@ -1,21 +1,18 @@
-// ContractPage.jsx - Version avec SVG uniquement
-import React, { useState, useEffect } from 'react';
+// ContractsTab.jsx - Version complète avec SVG uniquement
+import React, { useState, useEffect, useCallback } from 'react';
+import './ContractsTab.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081';
 
-// Icônes SVG
+// ==================== SVG ICONS ====================
 const Icons = {
-  Document: () => (
+  Contract: () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
       <polyline points="14 2 14 8 20 8" />
-    </svg>
-  ),
-  Building: () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="4" y="2" width="16" height="20" rx="2" ry="2" />
-      <line x1="9" y1="22" x2="9" y2="18" />
-      <line x1="15" y1="22" x2="15" y2="18" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+      <line x1="10" y1="9" x2="8" y2="9" />
     </svg>
   ),
   User: () => (
@@ -24,30 +21,18 @@ const Icons = {
       <circle cx="12" cy="7" r="4" />
     </svg>
   ),
-  Mail: () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <rect x="2" y="4" width="20" height="16" rx="2" />
-      <path d="m22 7-10 7L2 7" />
-    </svg>
-  ),
-  Price: () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <line x1="12" y1="1" x2="12" y2="23" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-    </svg>
-  ),
-  Clock: () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
-  ),
   Calendar: () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
       <line x1="16" y1="2" x2="16" y2="6" />
       <line x1="8" y1="2" x2="8" y2="6" />
       <line x1="3" y1="10" x2="21" y2="10" />
+    </svg>
+  ),
+  Price: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <line x1="12" y1="1" x2="12" y2="23" />
+      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
     </svg>
   ),
   Active: () => (
@@ -67,746 +52,548 @@ const Icons = {
       <line x1="6" y1="6" x2="18" y2="18" />
     </svg>
   ),
-  Print: () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <path d="M6 9V3h12v6" />
-      <rect x="4" y="10" width="16" height="8" rx="2" />
-      <path d="M18 18h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2" />
-      <path d="M8 18v2h8v-2" />
-    </svg>
-  ),
-  ArrowBack: () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <line x1="19" y1="12" x2="5" y2="12" />
-      <polyline points="12 19 5 12 12 5" />
-    </svg>
-  ),
   Loading: () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
       <circle cx="12" cy="12" r="10" strokeDasharray="60" strokeDashoffset="20">
         <animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"/>
       </circle>
     </svg>
+  ),
+  Inbox: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+      <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+    </svg>
+  ),
+  Download: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  ),
+  Eye: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  ),
+  Filter: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <polygon points="22 3 2 3 10 13 10 21 14 18 14 13 22 3" />
+    </svg>
+  ),
+  Search: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <circle cx="11" cy="11" r="8" />
+      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+    </svg>
+  ),
+  ChevronDown: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  ),
+  ChevronUp: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <polyline points="18 15 12 9 6 15" />
+    </svg>
+  ),
+  FileText: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+    </svg>
+  ),
+  Award: () => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <circle cx="12" cy="8" r="6" />
+      <path d="M6 8h12v6H6z" />
+      <path d="M8 14v8l4-2 4 2v-8" />
+    </svg>
   )
 };
 
-export default function ContractPage({ proposalId, onBack }) {
+const STATUS_CONFIG = {
+  ACTIVE: { bg: '#dcfce7', color: '#16a34a', label: 'Actif', icon: '🟢' },
+  COMPLETED: { bg: '#dbeafe', color: '#1a56db', label: 'Terminé', icon: '✅' },
+  CANCELLED: { bg: '#fef2f2', color: '#dc2626', label: 'Annulé', icon: '❌' }
+};
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const date = new Date(dateStr);
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatCurrency(amount) {
+  return amount?.toLocaleString('fr-FR') + ' DT' || '0 DT';
+}
+
+// Fonction de génération PDF du contrat
+const generateContractPDF = async (contract) => {
+  const pdfContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Contrat - ${contract.projectTitle}</title>
+      <style>
+        body { font-family: 'Helvetica', Arial, sans-serif; padding: 40px; color: #333; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #d4af37; padding-bottom: 20px; }
+        .logo { font-size: 24px; font-weight: bold; color: #1a365d; }
+        .logo span { color: #d4af37; }
+        .title { font-size: 18px; font-weight: bold; margin: 20px 0; color: #1a365d; }
+        .section { margin-bottom: 25px; }
+        .section-title { font-size: 16px; font-weight: bold; color: #d4af37; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 15px; }
+        .info-row { display: flex; margin-bottom: 10px; }
+        .info-label { width: 150px; font-weight: bold; color: #64748b; }
+        .info-value { flex: 1; color: #0f172a; }
+        .footer { margin-top: 40px; text-align: center; font-size: 10px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <div class="logo">Freelance<span>Hub</span></div>
+        <div class="title">Contrat de prestation de services</div>
+      </div>
+      <div class="section">
+        <div class="section-title">📋 Informations du contrat</div>
+        <div class="info-row"><div class="info-label">N° Contrat :</div><div class="info-value">#${contract.id}</div></div>
+        <div class="info-row"><div class="info-label">Projet :</div><div class="info-value">${contract.projectTitle}</div></div>
+        <div class="info-row"><div class="info-label">Montant :</div><div class="info-value"><strong>${formatCurrency(contract.price)}</strong></div></div>
+        <div class="info-row"><div class="info-label">Statut :</div><div class="info-value">${contract.status === 'ACTIVE' ? 'En cours' : contract.status === 'COMPLETED' ? 'Terminé' : 'Annulé'}</div></div>
+      </div>
+      <div class="section">
+        <div class="section-title">👥 Parties prenantes</div>
+        <div class="info-row"><div class="info-label">Client :</div><div class="info-value">${contract.clientName}</div></div>
+        <div class="info-row"><div class="info-label">Email client :</div><div class="info-value">${contract.clientEmail || 'Non renseigné'}</div></div>
+        <div class="info-row"><div class="info-label">Freelance :</div><div class="info-value">${contract.freelanceName}</div></div>
+      </div>
+      <div class="footer"><p>Document généré automatiquement par FreelanceHub</p><p>© ${new Date().getFullYear()} FreelanceHub</p></div>
+    </body>
+    </html>
+  `;
+  const blob = new Blob([pdfContent], { type: 'text/html' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `contrat_${contract.projectTitle.replace(/[^a-z0-9]/gi, '_')}_${contract.id}.html`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(link.href);
+  alert(`📄 Contrat téléchargé ! Ouvrez le fichier dans votre navigateur pour l\'imprimer en PDF.`);
+};
+
+export default function ContractsTab() {
   const token = localStorage.getItem('token');
-  const [contract, setContract] = useState(null);
+  const userId = localStorage.getItem('userId');
+
+  const [contracts, setContracts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [filterStatus, setFilterStatus] = useState('ALL');
+  const [expandedId, setExpandedId] = useState(null);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [exportingId, setExportingId] = useState(null);
+
+  const fetchContracts = useCallback(async () => {
+    if (!userId || !token) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/api/contracts/freelance/${userId}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      setContracts(Array.isArray(data) ? data : []);
+    } catch {
+      setContracts([]);
+      setErrorMsg('Erreur de chargement');
+    } finally {
+      setLoading(false);
+    }
+  }, [userId, token]);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/contracts/proposal/${proposalId}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(r => r.json())
-      .then(data => {
-        if (data.id) setContract(data);
-        else setError('Contrat introuvable.');
-      })
-      .catch(() => setError('Erreur chargement contrat.'))
-      .finally(() => setLoading(false));
-  }, [proposalId, token]);
+    fetchContracts();
+  }, [fetchContracts]);
 
-  if (loading) return (
-    <div className="cp-loading">
-      <Icons.Loading />
-      <span>Chargement du contrat…</span>
-    </div>
-  );
-
-  if (error) return (
-    <div className="cp-error">
-      <div className="cp-error__icon">⚠️</div>
-      <p>{error}</p>
-      <button onClick={onBack} className="cp-error__btn">← Retour</button>
-    </div>
-  );
-
-  if (!contract) return null;
-
-  const statusConfig = {
-    ACTIVE: { bg: '#dcfce7', color: '#16a34a', label: 'Actif', icon: <Icons.Active /> },
-    COMPLETED: { bg: '#dbeafe', color: '#1a56db', label: 'Terminé', icon: <Icons.Completed /> },
-    CANCELLED: { bg: '#fef2f2', color: '#dc2626', label: 'Annulé', icon: <Icons.Cancelled /> },
+  const handleExportPDF = async (contract) => {
+    setExportingId(contract.id);
+    try {
+      await generateContractPDF(contract);
+      setSuccessMsg('Contrat exporté avec succès !');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    } catch {
+      setErrorMsg('Erreur lors de l\'export');
+      setTimeout(() => setErrorMsg(''), 3000);
+    } finally {
+      setExportingId(null);
+    }
   };
-  const sc = statusConfig[contract.status] || statusConfig['ACTIVE'];
 
-  const contractNumber = `FP-${String(contract.id).padStart(4, '0')}-${new Date(contract.createdAt).getFullYear()}`;
+  const filteredContracts = contracts.filter(contract => {
+    const matchSearch = contract.projectTitle?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        contract.clientName?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchStatus = filterStatus === 'ALL' || contract.status === filterStatus;
+    return matchSearch && matchStatus;
+  });
+
+  const stats = {
+    total: contracts.length,
+    active: contracts.filter(c => c.status === 'ACTIVE').length,
+    completed: contracts.filter(c => c.status === 'COMPLETED').length,
+    cancelled: contracts.filter(c => c.status === 'CANCELLED').length,
+    totalAmount: contracts.reduce((sum, c) => sum + (c.price || 0), 0)
+  };
+
+  if (loading) {
+    return (
+      <div className="contracts-loading">
+        <Icons.Loading />
+        <span>Chargement de vos contrats...</span>
+      </div>
+    );
+  }
 
   return (
-    <div className="cp-container">
-      {/* Back button */}
-      <div className="cp-back">
-        <button onClick={onBack} className="cp-back__btn">
-          <Icons.ArrowBack />
-          Retour à mes contrats
-        </button>
-      </div>
+    <div className="contracts-tab">
+      {successMsg && <div className="contracts-toast contracts-toast--success"><Icons.Completed /> {successMsg}</div>}
+      {errorMsg && <div className="contracts-toast contracts-toast--error"><Icons.Cancelled /> {errorMsg}</div>}
 
-      {/* Contract */}
-      <div className="cp-contract">
-        {/* Header */}
-        <div className="cp-contract__header">
-          <div className="cp-header__deco cp-header__deco--1" />
-          <div className="cp-header__deco cp-header__deco--2" />
-
-          <div className="cp-header__content">
-            <div className="cp-header__top">
-              <div className="cp-header__logo">
-                <div className="cp-header__logo-icon">
-                  <Icons.Document />
-                </div>
-                <div>
-                  <div className="cp-header__logo-label">Contrat de prestation</div>
-                  <div className="cp-header__logo-title">FreelancePro</div>
-                </div>
-              </div>
-              <div className="cp-header__status">
-                <span className="cp-status-badge" style={{ background: sc.bg, color: sc.color }}>
-                  {sc.icon}
-                  {sc.label}
-                </span>
-                <div className="cp-header__date">
-                  Signé le {new Date(contract.createdAt).toLocaleDateString('fr-FR', {
-                    day: 'numeric', month: 'long', year: 'numeric'
-                  })}
-                </div>
-              </div>
+      <div className="contracts-header">
+        <div>
+          <h1 className="contracts-header__title">
+            <Icons.Contract />
+            Mes contrats
+          </h1>
+          <p className="contracts-header__sub">Gérez tous vos contrats en un seul endroit</p>
+        </div>
+        <div className="contracts-stats">
+          <div className="contracts-stat contracts-stat--active">
+            <div className="contracts-stat__icon"><Icons.Active /></div>
+            <div>
+              <div className="contracts-stat__value">{stats.active}</div>
+              <div className="contracts-stat__label">Actifs</div>
             </div>
-            <div className="cp-header__number">N° {contractNumber}</div>
-
-            {/* Project title block */}
-            <div className="cp-header__project">
-              <div className="cp-header__project-label">Projet</div>
-              <div className="cp-header__project-title">{contract.projectTitle}</div>
-              <div className="cp-header__project-category">{contract.projectCategory}</div>
+          </div>
+          <div className="contracts-stat contracts-stat--completed">
+            <div className="contracts-stat__icon"><Icons.Completed /></div>
+            <div>
+              <div className="contracts-stat__value">{stats.completed}</div>
+              <div className="contracts-stat__label">Terminés</div>
+            </div>
+          </div>
+          <div className="contracts-stat contracts-stat--amount">
+            <div className="contracts-stat__icon"><Icons.Price /></div>
+            <div>
+              <div className="contracts-stat__value">{stats.totalAmount.toLocaleString('fr-FR')} DT</div>
+              <div className="contracts-stat__label">Volume total</div>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Body */}
-        <div className="cp-contract__body">
-          {/* Parties */}
-          <div className="cp-parties">
-            {/* Client */}
-            <div className="cp-party cp-party--client">
-              <div className="cp-party__header">
-                <div className="cp-party__icon cp-party__icon--client">
-                  <Icons.Building />
+      {/* Barre de recherche et filtres */}
+      <div className="contracts-search-bar">
+        <div className="contracts-search">
+          <Icons.Search />
+          <input
+            type="text"
+            placeholder="Rechercher par projet ou client..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <div className="contracts-filter-chips">
+          <button
+            className={`contracts-chip ${filterStatus === 'ALL' ? 'contracts-chip--active' : ''}`}
+            onClick={() => setFilterStatus('ALL')}
+          >
+            Tous ({stats.total})
+          </button>
+          <button
+            className={`contracts-chip ${filterStatus === 'ACTIVE' ? 'contracts-chip--active' : ''}`}
+            onClick={() => setFilterStatus('ACTIVE')}
+          >
+            🟢 Actifs ({stats.active})
+          </button>
+          <button
+            className={`contracts-chip ${filterStatus === 'COMPLETED' ? 'contracts-chip--active' : ''}`}
+            onClick={() => setFilterStatus('COMPLETED')}
+          >
+            ✅ Terminés ({stats.completed})
+          </button>
+          <button
+            className={`contracts-chip ${filterStatus === 'CANCELLED' ? 'contracts-chip--active' : ''}`}
+            onClick={() => setFilterStatus('CANCELLED')}
+          >
+            ❌ Annulés ({stats.cancelled})
+          </button>
+        </div>
+      </div>
+
+      {filteredContracts.length === 0 ? (
+        <div className="contracts-empty">
+          <Icons.Inbox />
+          <h3>Aucun contrat</h3>
+          <p>
+            {filterStatus === 'ALL'
+              ? 'Vos contrats apparaîtront ici une fois vos candidatures acceptées'
+              : `Aucun contrat ${filterStatus === 'ACTIVE' ? 'actif' : filterStatus === 'COMPLETED' ? 'terminé' : 'annulé'}`}
+          </p>
+        </div>
+      ) : (
+        <div className="contracts-list">
+          {filteredContracts.map(contract => {
+            const status = STATUS_CONFIG[contract.status] || STATUS_CONFIG.ACTIVE;
+            const isExpanded = expandedId === contract.id;
+            const isExporting = exportingId === contract.id;
+
+            return (
+              <div key={contract.id} className={`contracts-card contracts-card--${contract.status.toLowerCase()}`}>
+                <div className="contracts-card__header">
+                  <div className="contracts-card__left">
+                    <h3 className="contracts-card__title">{contract.projectTitle}</h3>
+                    <div className="contracts-card__meta">
+                      <span><Icons.User /> {contract.clientName}</span>
+                      <span><Icons.Calendar /> {formatDate(contract.createdAt)}</span>
+                    </div>
+                  </div>
+                  <div className="contracts-card__right">
+                    <div className="contracts-card__price">{formatCurrency(contract.price)}</div>
+                    <span className="contracts-status" style={{ backgroundColor: status.bg, color: status.color }}>
+                      {status.icon} {status.label}
+                    </span>
+                  </div>
                 </div>
-                <div className="cp-party__label">Le Client</div>
-              </div>
-              <div className="cp-party__name">{contract.clientName}</div>
-              <div className="cp-party__email">
-                <Icons.Mail />
-                {contract.clientEmail}
-              </div>
-            </div>
 
-            {/* Freelance */}
-            <div className="cp-party cp-party--freelance">
-              <div className="cp-party__header">
-                <div className="cp-party__icon cp-party__icon--freelance">
-                  <Icons.User />
-                </div>
-                <div className="cp-party__label">Le Freelance</div>
-              </div>
-              <div className="cp-party__name">{contract.freelanceName}</div>
-              <div className="cp-party__email">
-                <Icons.Mail />
-                {contract.freelanceEmail}
-              </div>
-            </div>
-          </div>
-
-          {/* Details */}
-          <div className="cp-details">
-            <div className="cp-detail cp-detail--price">
-              <div className="cp-detail__icon">💰</div>
-              <div className="cp-detail__value">{Number(contract.price).toLocaleString('fr-FR')} DT</div>
-              <div className="cp-detail__label">Montant total</div>
-            </div>
-            <div className="cp-detail cp-detail--duration">
-              <div className="cp-detail__icon">⏱️</div>
-              <div className="cp-detail__value">{contract.duration || 'Non précisé'}</div>
-              <div className="cp-detail__label">Durée estimée</div>
-            </div>
-            <div className="cp-detail cp-detail--dates">
-              <div className="cp-detail__icon">📅</div>
-              <div className="cp-detail__value">
-                {contract.startDate ? new Date(contract.startDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '—'}
-                {contract.endDate && (
-                  <> → {new Date(contract.endDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}</>
+                {contract.projectDescription && (
+                  <p className={`contracts-card__desc ${isExpanded ? 'contracts-card__desc--expanded' : ''}`}>
+                    {isExpanded ? contract.projectDescription : `${contract.projectDescription.substring(0, 100)}...`}
+                    {contract.projectDescription.length > 100 && (
+                      <button className="contracts-card__expand" onClick={() => setExpandedId(isExpanded ? null : contract.id)}>
+                        {isExpanded ? <Icons.ChevronUp /> : <Icons.ChevronDown />}
+                        {isExpanded ? 'Voir moins' : 'Voir plus'}
+                      </button>
+                    )}
+                  </p>
                 )}
-              </div>
-              <div className="cp-detail__label">Période de mission</div>
-            </div>
-          </div>
 
-          {/* Description */}
-          {contract.projectDescription && (
-            <div className="cp-section">
-              <h3 className="cp-section__title">📋 Description du projet</h3>
-              <div className="cp-section__content cp-section__content--description">
-                {contract.projectDescription}
-              </div>
-            </div>
-          )}
+                {isExpanded && (
+                  <div className="contracts-card__details">
+                    <div className="contracts-detail-row">
+                      <span className="contracts-detail-label">ID Contrat</span>
+                      <span className="contracts-detail-value">#{contract.id}</span>
+                    </div>
+                    <div className="contracts-detail-row">
+                      <span className="contracts-detail-label">Date de création</span>
+                      <span className="contracts-detail-value">{formatDate(contract.createdAt)}</span>
+                    </div>
+                    {contract.startDate && (
+                      <div className="contracts-detail-row">
+                        <span className="contracts-detail-label">Date de début</span>
+                        <span className="contracts-detail-value">{formatDate(contract.startDate)}</span>
+                      </div>
+                    )}
+                    {contract.endDate && (
+                      <div className="contracts-detail-row">
+                        <span className="contracts-detail-label">Date de fin</span>
+                        <span className="contracts-detail-value">{formatDate(contract.endDate)}</span>
+                      </div>
+                    )}
+                    {contract.completedAt && (
+                      <div className="contracts-detail-row">
+                        <span className="contracts-detail-label">Date de complétion</span>
+                        <span className="contracts-detail-value">{formatDate(contract.completedAt)}</span>
+                      </div>
+                    )}
+                    {contract.terms && (
+                      <div className="contracts-detail-row contracts-detail-row--full">
+                        <span className="contracts-detail-label">Conditions</span>
+                        <span className="contracts-detail-value">{contract.terms}</span>
+                      </div>
+                    )}
+                   {contract.status === 'COMPLETED' && (
+                     <span className="contracts-badge-completed">
+                       <Icons.Completed /> Terminé
+                     </span>
+                   )}
+                  </div>
+                )}
 
-          {/* Terms */}
-          {contract.terms && (
-            <div className="cp-section">
-              <h3 className="cp-section__title">⚖️ Conditions du contrat</h3>
-              <div className="cp-section__content cp-section__content--terms">
-                {contract.terms}
-              </div>
-            </div>
-          )}
-
-          {/* Commitments */}
-          <div className="cp-section">
-            <h3 className="cp-section__title">🤝 Engagements mutuels</h3>
-            <div className="cp-commitments">
-              <div className="cp-commitment cp-commitment--client">
-                <div className="cp-commitment__title">🏢 Engagements du client</div>
-                <ul>
-                  <li>✅ Payer le montant convenu à la livraison</li>
-                  <li>✅ Fournir les ressources nécessaires</li>
-                  <li>✅ Valider les livrables dans les délais</li>
-                  <li>✅ Respecter les droits du freelance</li>
-                </ul>
-              </div>
-              <div className="cp-commitment cp-commitment--freelance">
-                <div className="cp-commitment__title">👨‍💻 Engagements du freelance</div>
-                <ul>
-                  <li>✅ Livrer le projet dans les délais</li>
-                  <li>✅ Respecter les spécifications</li>
-                  <li>✅ Assurer un suivi régulier</li>
-                  <li>✅ Garantir la confidentialité</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Signatures */}
-          <div className="cp-signatures">
-            <h3 className="cp-signatures__title">✍️ Signatures électroniques</h3>
-            <div className="cp-signatures__grid">
-              <div className="cp-signature">
-                <div className="cp-signature__card">
-                  <div className="cp-signature__name">{contract.clientName}</div>
-                </div>
-                <div className="cp-signature__role">Client · Signé électroniquement</div>
-                <div className="cp-signature__date">
-                  {new Date(contract.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                <div className="contracts-card__footer">
+                  <button className="contracts-btn contracts-btn--details" onClick={() => setExpandedId(isExpanded ? null : contract.id)}>
+                    <Icons.Eye />
+                    {isExpanded ? 'Masquer' : 'Détails'}
+                  </button>
+                  <button
+                    className="contracts-btn contracts-btn--pdf"
+                    onClick={() => handleExportPDF(contract)}
+                    disabled={isExporting}
+                  >
+                    {isExporting ? <Icons.Loading /> : <Icons.Download />}
+                    {isExporting ? '...' : 'PDF'}
+                  </button>
                 </div>
               </div>
-              <div className="cp-signature">
-                <div className="cp-signature__card cp-signature__card--freelance">
-                  <div className="cp-signature__name">{contract.freelanceName}</div>
-                </div>
-                <div className="cp-signature__role">Freelance · Signé électroniquement</div>
-                <div className="cp-signature__date">
-                  {new Date(contract.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <div className="cp-footer">
-            <div className="cp-footer__ref">
-              Contrat généré automatiquement par FreelancePro · N° {contractNumber}
-            </div>
-            <div className="cp-footer__actions">
-              <button onClick={() => window.print()} className="cp-footer__btn cp-footer__btn--print">
-                <Icons.Print />
-                Imprimer le contrat
-              </button>
-              <button onClick={onBack} className="cp-footer__btn cp-footer__btn--back">
-                ← Retour
-              </button>
-            </div>
-          </div>
+            );
+          })}
         </div>
-      </div>
+      )}
 
       <style>{`
-        .cp-loading {
+        .contracts-search-bar {
+          margin-bottom: 1.5rem;
+          padding: 0 0.5rem;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 1rem;
+          align-items: center;
+        }
+        .contracts-search {
+          flex: 1;
+          min-width: 250px;
           display: flex;
           align-items: center;
-          justify-content: center;
-          gap: 12px;
-          padding: 4rem;
-          color: #64748b;
+          gap: 10px;
+          background: white;
+          border: 1.5px solid #e2e8f0;
+          border-radius: 12px;
+          padding: 0.6rem 1rem;
+          transition: all 0.2s;
         }
-        .cp-loading svg {
-          width: 24px;
-          height: 24px;
-          animation: cpSpin 0.8s linear infinite;
+        .contracts-search svg {
+          width: 18px;
+          height: 18px;
+          color: #94a3b8;
         }
-        @keyframes cpSpin {
-          to { transform: rotate(360deg); }
-        }
-        .cp-error {
-          text-align: center;
-          padding: 4rem;
-          color: #dc2626;
-        }
-        .cp-error__icon {
-          font-size: 3rem;
-          margin-bottom: 1rem;
-        }
-        .cp-error__btn {
-          margin-top: 1rem;
-          padding: 0.65rem 1.4rem;
-          background: #1a56db;
-          color: white;
+        .contracts-search input {
+          flex: 1;
           border: none;
-          border-radius: 8px;
-          cursor: pointer;
-          font-weight: 600;
+          outline: none;
+          font-size: 0.85rem;
+          font-family: inherit;
         }
-        .cp-container {
-          max-width: 860px;
-          margin: 0 auto;
-          animation: cpFadeIn 0.35s ease both;
+        .contracts-search:focus-within {
+          border-color: #d4af37;
+          box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
         }
-        @keyframes cpFadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
+        .contracts-stat--amount {
+          border-left: 3px solid #d4af37;
         }
-        .cp-back {
-          margin-bottom: 1.5rem;
+        .contracts-card__desc--expanded {
+          display: block;
         }
-        .cp-back__btn {
+        .contracts-card__expand {
           background: none;
           border: none;
           color: #1a56db;
-          cursor: pointer;
-          font-weight: 600;
-          font-size: 0.875rem;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .cp-back__btn svg {
-          width: 16px;
-          height: 16px;
-        }
-        .cp-contract {
-          background: white;
-          border-radius: 20px;
-          box-shadow: 0 8px 40px rgba(26, 86, 219, 0.12);
-          overflow: hidden;
-          border: 1px solid #e2e8f0;
-        }
-        .cp-contract__header {
-          background: linear-gradient(135deg, #1e3a8a 0%, #1a56db 50%, #3b82f6 100%);
-          padding: 2rem;
-          position: relative;
-          overflow: hidden;
-        }
-        .cp-header__deco {
-          position: absolute;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.05);
-        }
-        .cp-header__deco--1 {
-          top: -40px;
-          right: -40px;
-          width: 200px;
-          height: 200px;
-        }
-        .cp-header__deco--2 {
-          bottom: -60px;
-          left: -20px;
-          width: 150px;
-          height: 150px;
-        }
-        .cp-header__content {
-          position: relative;
-          z-index: 1;
-        }
-        .cp-header__top {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-start;
-          flex-wrap: wrap;
-          gap: 1rem;
-          margin-bottom: 1rem;
-        }
-        .cp-header__logo {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-        }
-        .cp-header__logo-icon {
-          background: rgba(255, 255, 255, 0.15);
-          border-radius: 12px;
-          padding: 10px 14px;
-        }
-        .cp-header__logo-icon svg {
-          width: 24px;
-          height: 24px;
-          color: white;
-        }
-        .cp-header__logo-label {
-          color: rgba(255, 255, 255, 0.7);
           font-size: 0.7rem;
-          font-weight: 600;
-          text-transform: uppercase;
-          letter-spacing: 0.1em;
-        }
-        .cp-header__logo-title {
-          color: white;
-          font-weight: 800;
-          font-size: 1.2rem;
-          margin-top: 2px;
-        }
-        .cp-status-badge {
+          cursor: pointer;
           display: inline-flex;
           align-items: center;
-          gap: 6px;
-          padding: 6px 16px;
-          border-radius: 100px;
-          font-size: 0.8rem;
-          font-weight: 700;
+          gap: 4px;
+          margin-left: 5px;
         }
-        .cp-status-badge svg {
-          width: 14px;
-          height: 14px;
+        .contracts-card__expand svg {
+          width: 12px;
+          height: 12px;
         }
-        .cp-header__date {
-          color: rgba(255, 255, 255, 0.6);
+        .contracts-detail-success {
+          background: #dcfce7;
+          color: #16a34a;
+          padding: 8px 12px;
+          border-radius: 8px;
           font-size: 0.75rem;
+          display: flex;
+          align-items: center;
+          gap: 6px;
           margin-top: 8px;
-          text-align: right;
         }
-        .cp-header__number {
-          color: rgba(255, 255, 255, 0.6);
-          font-size: 0.8rem;
-          margin-bottom: 1.5rem;
-        }
-        .cp-header__project {
-          margin-top: 1.5rem;
-          padding: 1rem 1.25rem;
-          background: rgba(255, 255, 255, 0.1);
-          border-radius: 12px;
-          border-left: 4px solid rgba(255, 255, 255, 0.4);
-        }
-        .cp-header__project-label {
-          color: rgba(255, 255, 255, 0.6);
-          font-size: 0.7rem;
-          font-weight: 600;
-          margin-bottom: 4px;
-        }
-        .cp-header__project-title {
-          color: white;
-          font-weight: 700;
-          font-size: 1rem;
-        }
-        .cp-header__project-category {
-          color: rgba(255, 255, 255, 0.6);
-          font-size: 0.8rem;
-          margin-top: 3px;
-        }
-        .cp-contract__body {
-          padding: 2rem;
-        }
-        .cp-parties {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1.25rem;
-          margin-bottom: 2rem;
-        }
-        .cp-party {
-          border-radius: 14px;
-          padding: 1.25rem;
-          border: 1px solid #e2e8f0;
-        }
-        .cp-party--client {
-          background: #f8fafc;
-        }
-        .cp-party--freelance {
-          background: #f0fdf4;
-        }
-        .cp-party__header {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          margin-bottom: 0.85rem;
-        }
-        .cp-party__icon {
-          border-radius: 8px;
-          padding: 6px 8px;
-        }
-        .cp-party__icon--client {
-          background: #1a56db;
-        }
-        .cp-party__icon--freelance {
-          background: #16a34a;
-        }
-        .cp-party__icon svg {
-          width: 16px;
-          height: 16px;
-          color: white;
-        }
-        .cp-party__label {
-          font-weight: 700;
-          font-size: 0.8rem;
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-        }
-        .cp-party--client .cp-party__label {
-          color: #64748b;
-        }
-        .cp-party--freelance .cp-party__label {
-          color: #16a34a;
-        }
-        .cp-party__name {
-          font-weight: 800;
-          font-size: 1rem;
-          color: #0f172a;
-          margin-bottom: 4px;
-        }
-        .cp-party__email {
-          font-size: 0.8rem;
-          color: #64748b;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .cp-party__email svg {
+        .contracts-detail-success svg {
           width: 14px;
           height: 14px;
         }
-        .cp-details {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 1rem;
-          margin-bottom: 2rem;
-        }
-        .cp-detail {
-          border-radius: 14px;
-          padding: 1.25rem;
-          text-align: center;
-        }
-        .cp-detail--price {
-          background: linear-gradient(135deg, #eff6ff, #dbeafe);
-          border: 1px solid #bfdbfe;
-        }
-        .cp-detail--duration {
-          background: linear-gradient(135deg, #faf5ff, #ede9fe);
-          border: 1px solid #ddd6fe;
-        }
-        .cp-detail--dates {
-          background: linear-gradient(135deg, #f0fdf4, #dcfce7);
-          border: 1px solid #bbf7d0;
-        }
-        .cp-detail__icon {
-          font-size: 1.5rem;
-          margin-bottom: 6px;
-        }
-        .cp-detail__value {
-          font-weight: 800;
-          font-size: 1.2rem;
-        }
-        .cp-detail--price .cp-detail__value {
-          color: #1a56db;
-        }
-        .cp-detail--duration .cp-detail__value {
-          color: #7c3aed;
-          font-size: 1rem;
-        }
-        .cp-detail--dates .cp-detail__value {
-          color: #16a34a;
-          font-size: 0.9rem;
-        }
-        .cp-detail__label {
-          font-size: 0.75rem;
-          color: #64748b;
-          font-weight: 600;
-          margin-top: 4px;
-        }
-        .cp-section {
-          margin-bottom: 2rem;
-        }
-        .cp-section__title {
-          font-weight: 700;
-          font-size: 0.9rem;
-          color: #0f172a;
-          margin-bottom: 0.85rem;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-        .cp-section__content {
-          border-radius: 12px;
-          padding: 1.25rem;
-          font-size: 0.85rem;
-          line-height: 1.7;
-        }
-        .cp-section__content--description {
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          color: #374151;
-        }
-        .cp-section__content--terms {
-          background: #fffbeb;
-          border: 1px solid #fde68a;
-          border-left: 4px solid #f59e0b;
-        }
-        .cp-commitments {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1rem;
-        }
-        .cp-commitment {
-          border-radius: 12px;
-          padding: 1.25rem;
-          border: 1px solid #e2e8f0;
-        }
-        .cp-commitment--client {
+        .contracts-card--completed {
+          border-left: 3px solid #1a56db;
           background: #f8fafc;
         }
-        .cp-commitment--freelance {
-          background: #f0fdf4;
+        .contracts-card--cancelled {
+          border-left: 3px solid #dc2626;
+          background: #fef2f2;
+          opacity: 0.85;
         }
-        .cp-commitment__title {
-          font-weight: 700;
-          font-size: 0.85rem;
-          margin-bottom: 0.75rem;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .cp-commitment--client .cp-commitment__title {
-          color: #1a56db;
-        }
-        .cp-commitment--freelance .cp-commitment__title {
-          color: #16a34a;
-        }
-        .cp-commitment ul {
-          list-style: none;
-          padding: 0;
-          margin: 0;
-        }
-        .cp-commitment li {
-          font-size: 0.8rem;
-          color: #374151;
-          padding: 0.35rem 0;
-          border-bottom: 1px solid #f1f5f9;
-        }
-        .cp-commitment li:last-child {
-          border-bottom: none;
-        }
-        .cp-signatures {
-          background: linear-gradient(135deg, #f8fafc, #eff6ff);
-          border-radius: 16px;
-          padding: 1.5rem;
-          border: 1px solid #dbeafe;
-          margin-bottom: 1.5rem;
-        }
-        .cp-signatures__title {
-          font-weight: 700;
-          font-size: 0.9rem;
-          color: #0f172a;
-          margin-bottom: 1rem;
-          text-align: center;
-        }
-        .cp-signatures__grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1.5rem;
-        }
-        .cp-signature {
-          text-align: center;
-        }
-        .cp-signature__card {
-          border-radius: 10px;
-          padding: 1rem;
-          border: 1px dashed #1a56db40;
-          margin-bottom: 0.5rem;
-          background: #eff6ff;
-        }
-        .cp-signature__card--freelance {
-          border-color: #16a34a40;
-          background: #f0fdf4;
-        }
-        .cp-signature__name {
-          font-weight: 700;
-          font-size: 1rem;
-          font-style: italic;
-          letter-spacing: 0.05em;
-        }
-        .cp-signature__card .cp-signature__name {
-          color: #1a56db;
-        }
-        .cp-signature__card--freelance .cp-signature__name {
-          color: #16a34a;
-        }
-        .cp-signature__role {
-          font-size: 0.75rem;
-          color: #64748b;
-        }
-        .cp-signature__date {
-          font-size: 0.7rem;
-          color: #94a3b8;
-          margin-top: 2px;
-        }
-        .cp-footer {
-          text-align: center;
-          padding: 1rem;
-          border-top: 1px solid #e2e8f0;
-        }
-        .cp-footer__ref {
-          font-size: 0.7rem;
-          color: #94a3b8;
-          margin-bottom: 1rem;
-        }
-        .cp-footer__actions {
-          display: flex;
-          gap: 0.75rem;
-          justify-content: center;
-          flex-wrap: wrap;
-        }
-        .cp-footer__btn {
-          padding: 0.65rem 1.4rem;
-          border-radius: 8px;
-          font-weight: 600;
-          cursor: pointer;
-          font-size: 0.85rem;
-          border: none;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-        }
-        .cp-footer__btn svg {
-          width: 16px;
-          height: 16px;
-        }
-        .cp-footer__btn--print {
-          background: #1a56db;
-          color: white;
-        }
-        .cp-footer__btn--back {
-          background: transparent;
-          color: #64748b;
-          border: 1.5px solid #e2e8f0;
+        .contracts-card--active {
+          border-left: 3px solid #16a34a;
         }
         @media (max-width: 768px) {
-          .cp-parties, .cp-details, .cp-commitments, .cp-signatures__grid {
-            grid-template-columns: 1fr;
+          .contracts-search-bar {
+            flex-direction: column;
           }
-          .cp-contract__header {
-            padding: 1.5rem;
+          .contracts-search {
+            width: 100%;
           }
-          .cp-contract__body {
-            padding: 1.5rem;
+          .contracts-filter-chips {
+            flex-wrap: wrap;
           }
+          .contracts-card__header {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+          .contracts-card__right {
+            text-align: left;
+            margin-top: 8px;
+          }
+          .contracts-card__footer {
+            flex-direction: column;
+          }
+          .contracts-btn {
+            justify-content: center;
+          }
+        }
+        @media (max-width: 640px) {
+          .contracts-header {
+            flex-direction: column;
+            align-items: flex-start;
+          }
+          .contracts-stats {
+            width: 100%;
+            flex-wrap: wrap;
+          }
+          .contracts-stat {
+            flex: 1;
+            min-width: 100px;
+          }
+          .contracts-filter-chips {
+            gap: 6px;
+          }
+          .contracts-chip {
+            padding: 4px 12px;
+            font-size: 0.7rem;
+          }
+
+      .contracts-badge-completed {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: #dbeafe;
+        color: #1a56db;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-size: 0.65rem;
+        font-weight: 600;
+        width: fit-content;
+        margin: 4px 0;
+      }
+
+      .contracts-badge-completed svg {
+        width: 10px;
+        height: 10px;
+      }
         }
       `}</style>
     </div>

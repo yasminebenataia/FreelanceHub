@@ -6,6 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import com.freelance.freelanceProject.entity.FreelanceProfile;
+import com.freelance.freelanceProject.repository.FreelanceProfileRepository;
+import com.freelance.freelanceProject.service.GroqFreelanceService;
 
 import java.util.Map;
 

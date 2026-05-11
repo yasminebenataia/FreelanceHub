@@ -1,18 +1,16 @@
 package com.freelance.freelanceProject.service;
 
-import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.*;
-import java.util.regex.*;
 
 @Service
 public class CvParserService {
 
-    // Liste de compétences tech reconnues
     private static final List<String> KNOWN_SKILLS = List.of(
             "Java", "Spring Boot", "Spring", "Python", "Django", "Flask",
             "JavaScript", "TypeScript", "React", "Angular", "Vue", "Node.js",
@@ -26,19 +24,19 @@ public class CvParserService {
     );
 
     public List<String> extractSkillsFromPdf(MultipartFile file) {
-        try (PDDocument doc = Loader.loadPDF(file.getBytes())) {
+        try (PDDocument doc = PDDocument.load(file.getBytes())) {  // ✅ Changé : Loader.loadPDF -> PDDocument.load
             String text = new PDFTextStripper().getText(doc);
             return matchSkills(text);
-        } catch (Exception e) {
+        } catch (IOException e) {
             throw new RuntimeException("Erreur lecture PDF : " + e.getMessage());
         }
     }
 
     private List<String> matchSkills(String text) {
         Set<String> found = new LinkedHashSet<>();
+        String lowerText = text.toLowerCase();
         for (String skill : KNOWN_SKILLS) {
-            Pattern p = Pattern.compile("\\b" + Pattern.quote(skill) + "\\b", Pattern.CASE_INSENSITIVE);
-            if (p.matcher(text).find()) {
+            if (lowerText.contains(skill.toLowerCase())) {
                 found.add(skill);
             }
         }

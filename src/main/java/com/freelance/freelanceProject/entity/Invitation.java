@@ -6,7 +6,11 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "invitations")
-@Data @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Invitation {
 
     @Id
@@ -28,17 +32,15 @@ public class Invitation {
     @Column(columnDefinition = "TEXT")
     private String message;
 
-    @Builder.Default
     @Column(nullable = false, length = 20)
-    private String status = "PENDING"; // PENDING, ACCEPTED, REFUSED
+    private String status;
 
-    @Builder.Default
     @Column(name = "created_at", updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt;
 
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) createdAt = LocalDateTime.now();
-        if (status == null)    status    = "PENDING";
+        if (status == null) status = "PENDING";
     }
 }

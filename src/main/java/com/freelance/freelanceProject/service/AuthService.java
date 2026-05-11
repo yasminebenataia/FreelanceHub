@@ -31,11 +31,24 @@ public class AuthService {
                 .role(User.Role.valueOf(req.getRole()))
                 .build();
         user = userRepository.save(user);
-        String token = jwtService.generateToken(user.getEmail());
-        return Map.of("id", user.getId(), "token", token, "email", user.getEmail());
+
+        // ✅ Correction : passer les 3 paramètres (email, userId, role)
+        String token = jwtService.generateToken(
+                user.getEmail(),
+                user.getId(),
+                user.getRole().name()
+        );
+
+        return Map.of(
+                "id", user.getId(),
+                "token", token,
+                "email", user.getEmail(),
+                "firstName", user.getFirstName(),
+                "lastName", user.getLastName(),
+                "role", user.getRole().name()
+        );
     }
 
-    // ✅ AJOUTE CETTE MÉTHODE
     public Map<String, Object> login(String email, String password) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Email ou mot de passe incorrect"));
@@ -44,7 +57,12 @@ public class AuthService {
             throw new RuntimeException("Email ou mot de passe incorrect");
         }
 
-        String token = jwtService.generateToken(user.getEmail());
+        // ✅ Correction : passer les 3 paramètres
+        String token = jwtService.generateToken(
+                user.getEmail(),
+                user.getId(),
+                user.getRole().name()
+        );
 
         Map<String, Object> response = new HashMap<>();
         response.put("token",     token);
@@ -53,7 +71,6 @@ public class AuthService {
         response.put("firstName", user.getFirstName());
         response.put("lastName",  user.getLastName());
         response.put("email",     user.getEmail());
-        // ✅ photoUrl inclus dans la réponse login
         response.put("photoUrl",  user.getPhotoUrl() != null ? user.getPhotoUrl() : "");
 
         return response;

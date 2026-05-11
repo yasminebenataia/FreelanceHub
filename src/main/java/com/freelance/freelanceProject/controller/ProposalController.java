@@ -31,7 +31,6 @@ public class ProposalController {
     private final NotificationRepository notificationRepository;
     private final ContractRepository     contractRepository;
 
-    // ── POST /api/proposals ─ Créer une proposal ────────────
     @PostMapping
     public ResponseEntity<?> createProposal(@RequestBody ProposalDTO dto) {
 
@@ -58,7 +57,6 @@ public class ProposalController {
 
         proposalRepository.save(proposal);
 
-        // ✅ Crée une notification pour le CLIENT
         String freelanceName = freelance.getFirstName() + " " + freelance.getLastName();
         String projectTitle  = project.getTitle();
 
@@ -79,14 +77,12 @@ public class ProposalController {
         ));
     }
 
-    // ── GET /api/proposals/project/{projectId} ─────────────
     @GetMapping("/project/{projectId}")
     public ResponseEntity<?> getProjectProposals(@PathVariable Long projectId) {
         List<Proposal> proposals = proposalRepository.findByProjectId(projectId);
         return ResponseEntity.ok(proposals.stream().map(this::toMap).toList());
     }
 
-    // ── GET /api/proposals/freelance/{userId} ───────────────
     @GetMapping("/freelance/{userId}")
     public ResponseEntity<?> getFreelanceProposals(@PathVariable Long userId) {
         List<Proposal> proposals =
@@ -94,7 +90,6 @@ public class ProposalController {
         return ResponseEntity.ok(proposals.stream().map(this::toMap).toList());
     }
 
-    // ── PUT /api/proposals/{id}/status ─────────────────────
     @PutMapping("/{id}/status")
     public ResponseEntity<?> updateStatus(
             @PathVariable Long id,
@@ -106,16 +101,13 @@ public class ProposalController {
             proposalRepository.save(p);
 
             if ("ACCEPTED".equals(newStatus)) {
-                // ✅ Change statut projet
                 p.getProject().setStatus("EN_COURS");
                 projectRepository.save(p.getProject());
 
-                // ✅ Génère le contrat automatiquement
                 boolean contractExists =
                         contractRepository.findByProposalId(p.getId()).isPresent();
 
                 if (!contractExists) {
-                    // Calcule la date de fin selon la durée
                     java.time.LocalDate endDate = null;
                     String duration = p.getProject().getDuration();
                     if (duration != null) {
@@ -128,8 +120,7 @@ public class ProposalController {
 
                     String terms = String.format(
                             "Le freelance %s s'engage à réaliser le projet \"%s\" pour un montant de %.2f DT. " +
-                                    "Le client %s s'engage à payer le montant convenu à la livraison. " +
-                                    "Toute modification du cahier des charges devra faire l'objet d'un avenant.",
+                                    "Le client %s s'engage à payer le montant convenu à la livraison.",
                             p.getFreelance().getFirstName() + " " + p.getFreelance().getLastName(),
                             p.getProject().getTitle(),
                             p.getPrice(),
@@ -150,7 +141,6 @@ public class ProposalController {
                     contractRepository.save(contract);
                 }
 
-                // ✅ Notification freelance
                 String clientName = p.getProject().getClient().getFirstName()
                         + " " + p.getProject().getClient().getLastName();
                 Notification notif = Notification.builder()

@@ -1,6 +1,7 @@
-// LoginPage.jsx - Version Ultra Développée
+// LoginPage.jsx - Version Ultra Développée avec AuthContext
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import './LoginPage.css';
 
 // ==================== SVG ICONS ULTRA DÉVELOPPÉS ====================
@@ -148,12 +149,6 @@ const Icons = {
   Message: () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-    </svg>
-  ),
-  Settings: () => (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
   ),
   Check: () => (
@@ -310,6 +305,7 @@ const PasswordStrength = ({ password }) => {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login } = useAuth(); // ✅ Utilisation du contexte
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -372,63 +368,54 @@ export default function LoginPage() {
     return e;
   };
 
-  const handleSubmit = async () => {
-    const e = validate();
-    if (Object.keys(e).length) {
-      setErrors(e);
-      setLoginAttempts(prev => prev + 1);
-      return;
-    }
+  // ✅ NOUVELLE méthode handleSubmit utilisant AuthContext
+ const handleSubmit = async () => {
+   const e = validate();
+   if (Object.keys(e).length) {
+     setErrors(e);
+     setLoginAttempts(prev => prev + 1);
+     return;
+   }
 
-    setLoading(true);
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: form.email, password: form.password }),
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        setApiError(err.message || 'Email ou mot de passe incorrect');
-        setLoginAttempts(prev => prev + 1);
-        return;
-      }
-      const data = await res.json();
+   setLoading(true);
+   setApiError('');
 
-      // Save auth data
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('userId', String(data.userId));
-      localStorage.setItem('role', data.role);
-      localStorage.setItem('firstName', data.firstName);
-      localStorage.setItem('lastName', data.lastName);
-      localStorage.setItem('email', data.email);
-      if (rememberMe) {
-        localStorage.setItem('savedEmail', form.email);
-      }
-      if (data.photoUrl && data.photoUrl !== '') {
-        localStorage.setItem('photoUrl', data.photoUrl);
-      } else {
-        localStorage.removeItem('photoUrl');
-      }
+   try {
+     const result = await login(form.email, form.password);
 
-      setShowSuccessToast(true);
-      setTimeout(() => {
-        navigate('/login/success');
-      }, 1500);
-    } catch {
-      setApiError('Connexion impossible. Vérifiez votre réseau.');
-    } finally {
-      setLoading(false);
-    }
-  };
+     // ✅ VÉRIFICATION DE SÉCURITÉ
+     if (!result) {
+       setApiError("Erreur: la connexion n'a retourné aucune réponse");
+       setLoading(false);
+       return;
+     }
+
+     if (result.success) {
+       setShowSuccessToast(true);
+       if (result.emailVerified) {
+         setTimeout(() => navigate('/login/success'), 1500);
+       } else {
+         setTimeout(() => navigate('/verify-email-pending'), 1500);
+       }
+     } else {
+       setApiError(result.message || 'Email ou mot de passe incorrect');
+       setLoginAttempts(prev => prev + 1);
+     }
+   } catch (err) {
+     setApiError('Erreur lors de la connexion');
+     console.error(err);
+   }
+
+   setLoading(false);
+ };
 
   const handleSocialLogin = async (provider) => {
     setSocialLoading(provider);
-    setTimeout(() => {
-      setSocialLoading(null);
-      setShowSuccessToast(true);
-      setTimeout(() => navigate('/login/success'), 1500);
-    }, 1500);
+
+    // Message d'information
+    alert(`La connexion avec ${provider} sera disponible prochainement. Veuillez utiliser l'email/mot de passe pour le moment.`);
+
+    setSocialLoading(null);
   };
 
   return (

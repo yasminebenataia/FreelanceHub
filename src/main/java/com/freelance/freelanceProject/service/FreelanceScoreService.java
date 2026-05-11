@@ -1,14 +1,22 @@
 package com.freelance.freelanceProject.service;
 
-import com.freelance.freelanceProject.entity.*;
-import com.freelance.freelanceProject.repository.*;
+import com.freelance.freelanceProject.entity.Contract;
+import com.freelance.freelanceProject.entity.FreelanceProfile;
+import com.freelance.freelanceProject.entity.Proposal;
+import com.freelance.freelanceProject.repository.ContractRepository;
+import com.freelance.freelanceProject.repository.FreelanceProfileRepository;
+import com.freelance.freelanceProject.repository.ProposalRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class FreelanceScoreService {
+public class
+FreelanceScoreService {
 
     private final FreelanceProfileRepository freelanceProfileRepository;
     private final ProposalRepository proposalRepository;
@@ -32,7 +40,6 @@ public class FreelanceScoreService {
         FreelanceProfile profile = profileOpt.get();
         int score = 0;
 
-        // 1. Profil complété (max 20 points)
         int completedFields = 0;
         if (profile.getSkills() != null && !profile.getSkills().isEmpty()) completedFields++;
         if (profile.getBio() != null && !profile.getBio().isBlank()) completedFields++;
@@ -42,17 +49,15 @@ public class FreelanceScoreService {
         if (profile.getAvailability() != null && !profile.getAvailability().isBlank()) completedFields++;
         if (profile.getWorkMode() != null && !profile.getWorkMode().isBlank()) completedFields++;
 
-        score += Math.min(completedFields, 5) * 4; // max 20
+        score += Math.min(completedFields, 5) * 4;
 
-        // 2. Projets réussis (max 30 points)
         List<Contract> allContracts = contractRepository.findByFreelanceIdOrderByCreatedAtDesc(userId);
         List<Contract> completedContracts = allContracts.stream()
                 .filter(c -> "COMPLETED".equals(c.getStatus()))
                 .toList();
         int projectCount = completedContracts.size();
-        score += Math.min(projectCount, 30); // 1 point par projet, max 30
+        score += Math.min(projectCount, 30);
 
-        // 3. Taux de réussite (max 20 points)
         List<Proposal> proposals = proposalRepository.findByFreelanceIdOrderByCreatedAtDesc(userId);
         long totalProposals = proposals.size();
         long acceptedProposals = proposals.stream()
@@ -65,14 +70,12 @@ public class FreelanceScoreService {
             score += Math.min((int) (successRate * 0.2), 20);
         }
 
-        // 4. TJM élevé (max 15 points)
         if (profile.getTjm() != null && profile.getTjm() > 0) {
             if (profile.getTjm() > 800) score += 15;
             else if (profile.getTjm() > 500) score += 10;
             else if (profile.getTjm() > 300) score += 5;
         }
 
-        // 5. Bonus expérience (max 15 points)
         String level = profile.getExperienceLevel();
         if (level != null) {
             if (level.toLowerCase().contains("expert")) score += 15;
@@ -82,7 +85,6 @@ public class FreelanceScoreService {
             else if (level.toLowerCase().contains("débutant") || level.toLowerCase().contains("debutant")) score += 3;
         }
 
-        // 6. Bonus projets en cours (max 5 points)
         long activeContracts = allContracts.stream()
                 .filter(c -> "ACTIVE".equals(c.getStatus()))
                 .count();

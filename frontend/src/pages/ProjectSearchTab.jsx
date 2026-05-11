@@ -1,65 +1,112 @@
+// ProjectSearchTab.jsx - Version complète avec les deux vues
 import React, { useState, useEffect, useCallback } from 'react';
 import './ProjectSearchTab.css';
 
-const CATEGORIES = ['Tous', 'Dev Web', 'Mobile', 'Data / IA', 'Design', 'Backend', 'Marketing', 'DevOps', 'Cybersécurité'];
-const BUDGETS    = ['Tous', '< 1 000 DT', '1 000–3 000 DT', '3 000–6 000 DT', '> 6 000 DT'];
-const DURATIONS  = ['Tous', '< 1 mois', '1–3 mois', '3–6 mois', 'Long terme'];
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8081';
+
+// ==================== SVG ICONS ====================
+const Icons = {
+  Search: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>),
+  Briefcase: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></svg>),
+  Clock: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>),
+  Calendar: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>),
+  Price: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>),
+  Send: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></svg>),
+  X: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>),
+  Filter: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polygon points="22 3 2 3 10 13 10 21 14 18 14 13 22 3" /></svg>),
+  Star: ({ filled = false }) => (<svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /></svg>),
+  Loading: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" strokeDasharray="60" strokeDashoffset="20"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite" /></circle></svg>),
+  Alert: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><circle cx="12" cy="16" r="0.5" fill="currentColor" /></svg>),
+  Refresh: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" /></svg>),
+  Sparkles: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 3L14 8L19 10L14 12L12 17L10 12L5 10L10 8L12 3Z" /><path d="M19 4L20 7L23 8L20 9L19 12L18 9L15 8L18 7L19 4Z" /></svg>),
+  User: () => (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>)
+};
+
+const CATEGORIES = ['Tous', 'Développement Web', 'Mobile', 'Data / IA', 'Design UI/UX', 'Backend', 'Marketing Digital', 'DevOps / Cloud', 'Cybersécurité'];
+const BUDGETS = ['Tous', '< 1 000 DT', '1 000–3 000 DT', '3 000–6 000 DT', '> 6 000 DT'];
+const DURATIONS = ['Tous', '< 1 mois', '1–3 mois', '3–6 mois', 'Long terme'];
+
+function formatCurrency(amount) {
+  return (amount || 0).toLocaleString('fr-FR') + ' DT';
+}
 
 export default function ProjectSearchTab({ freelanceProfile, onProposalSent }) {
-  const token  = localStorage.getItem('token');
+  const token = localStorage.getItem('token');
   const userId = localStorage.getItem('userId');
 
-  const [search,      setSearch]      = useState('');
-  const [filterCat,   setFilterCat]   = useState('Tous');
-  const [filterBudget,setFilterBudget]= useState('Tous');
-  const [filterDur,   setFilterDur]   = useState('Tous');
+  const [search, setSearch] = useState('');
+  const [filterCat, setFilterCat] = useState('Tous');
+  const [filterBudget, setFilterBudget] = useState('Tous');
+  const [filterDur, setFilterDur] = useState('Tous');
+  const [allProjects, setAllProjects] = useState([]);
+  const [aiProjects, setAiProjects] = useState([]);
+  const [loadingAll, setLoadingAll] = useState(false);
+  const [loadingAi, setLoadingAi] = useState(false);
+  const [errorAll, setErrorAll] = useState('');
+  const [errorAi, setErrorAi] = useState('');
+  const [applyModal, setApplyModal] = useState(null);
+  const [applyPrice, setApplyPrice] = useState('');
+  const [applyMsg, setApplyMsg] = useState('');
+  const [applying, setApplying] = useState(false);
+  const [activeView, setActiveView] = useState('all'); // ← 'all' par défaut pour voir tous les projets
+  const [usingMockData, setUsingMockData] = useState(false);
 
-  const [allProjects,  setAllProjects]  = useState([]);
-  const [aiProjects,   setAiProjects]   = useState([]);
-  const [loadingAll,   setLoadingAll]   = useState(false);
-  const [loadingAi,    setLoadingAi]    = useState(false);
-  const [errorAll,     setErrorAll]     = useState('');
-  const [errorAi,      setErrorAi]      = useState('');
-  const [applyModal,   setApplyModal]   = useState(null);
-  const [applyPrice,   setApplyPrice]   = useState('');
-  const [applyMsg,     setApplyMsg]     = useState('');
-  const [applySuccess, setApplySuccess] = useState('');
-  const [applying,     setApplying]     = useState(false);
-  const [activeView,   setActiveView]   = useState('ai');
-
+  // Charger recommandations IA
   const fetchAiRecommendations = useCallback(async () => {
+    if (!userId || !token) {
+      setLoadingAi(false);
+      return;
+    }
     setLoadingAi(true);
     setErrorAi('');
     try {
-      const res = await fetch(`/api/projects/recommendations/${userId}`, {
+      const res = await fetch(`${API_URL}/api/projects/recommendations/${userId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      setAiProjects(data);
-    } catch {
+      setAiProjects(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error('Erreur recommandations:', err);
       setErrorAi('Impossible de charger les recommandations IA.');
+      setAiProjects([]);
     } finally {
       setLoadingAi(false);
     }
   }, [userId, token]);
 
+  // Charger tous les projets
   const fetchAllProjects = useCallback(async () => {
+    if (!token) { setLoadingAll(false); return; }
     setLoadingAll(true);
     setErrorAll('');
+    setUsingMockData(false);
     try {
       const params = new URLSearchParams();
-      if (search)              params.append('search',   search);
+      if (search && search.trim()) params.append('search', search.trim());
       if (filterCat !== 'Tous') params.append('category', filterCat);
 
-      const res = await fetch(`/api/projects/open?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
+      const url = `${API_URL}/api/projects/open?${params.toString()}`;
+      console.log('Fetching projects from:', url);
+
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       });
-      if (!res.ok) throw new Error();
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
       const data = await res.json();
-      setAllProjects(data);
-    } catch {
-      setErrorAll('Impossible de charger les projets.');
+      let projects = [];
+      if (Array.isArray(data)) projects = data;
+      else if (data.projects && Array.isArray(data.projects)) projects = data.projects;
+      else if (data.content && Array.isArray(data.content)) projects = data.content;
+      else if (data.data && Array.isArray(data.data)) projects = data.data;
+
+      setAllProjects(projects);
+      setErrorAll('');
+    } catch (err) {
+      console.error('Erreur:', err);
+      setErrorAll(`Erreur de chargement: ${err.message}`);
     } finally {
       setLoadingAll(false);
     }
@@ -70,439 +117,245 @@ export default function ProjectSearchTab({ freelanceProfile, onProposalSent }) {
   }, [fetchAiRecommendations]);
 
   useEffect(() => {
-    const delay = setTimeout(fetchAllProjects, 400);
+    const delay = setTimeout(() => fetchAllProjects(), 400);
     return () => clearTimeout(delay);
   }, [fetchAllProjects]);
 
-  // ── MODIFICATION : Nouveau handleApply ──
   const handleApply = async () => {
-    if (!applyPrice || !applyMsg) return;
+    if (!applyPrice || !applyMsg) { alert('Veuillez remplir tous les champs'); return; }
     setApplying(true);
     try {
-      const res = await fetch('/api/proposals', {
+      const res = await fetch(`${API_URL}/api/proposals`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({
-          projectId:   applyModal.id,
+          projectId: applyModal.id,
           freelanceId: Number(userId),
-          price:       Number(applyPrice),
-          message:     applyMsg,
+          price: Number(applyPrice),
+          message: applyMsg,
         }),
       });
-
       const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.message || 'Erreur lors de la soumission.');
-        return;
+      if (!res.ok) { alert(data.message || 'Erreur'); return; }
+      if (onProposalSent) {
+        onProposalSent({
+          id: data.proposalId,
+          project: applyModal.title,
+          projectId: applyModal.id,
+          client: applyModal.clientName || 'Client',
+          price: Number(applyPrice),
+          message: applyMsg,
+          status: 'PENDING',
+          createdAt: new Date().toISOString(),
+        });
       }
-
       setApplyModal(null);
       setApplyPrice('');
       setApplyMsg('');
-
-      // ✅ Notifie le dashboard avec la nouvelle proposal
-      if (onProposalSent) onProposalSent({
-        id:        data.proposalId,
-        project:   applyModal.title,
-        projectId: applyModal.id,
-        client:    '—',
-        price:     Number(applyPrice),
-        message:   applyMsg,
-        status:    'PENDING',
-        createdAt: new Date().toISOString(),
-      });
-
-    } catch {
+      alert('Candidature envoyée avec succès !');
+    } catch (err) {
+      console.error(err);
       alert('Erreur réseau. Réessayez.');
     } finally {
       setApplying(false);
     }
   };
 
-  const applyClientFilters = (projects) => {
-    return projects.filter(p => {
+  const applyFilters = (projects) => {
+    let filtered = [...projects];
+    filtered = filtered.filter(p => {
       const budget = Number(p.budget);
-      const budgetOk =
-        filterBudget === 'Tous' ||
-        (filterBudget === '< 1 000 DT'      && budget < 1000)  ||
-        (filterBudget === '1 000–3 000 DT'  && budget >= 1000 && budget <= 3000) ||
-        (filterBudget === '3 000–6 000 DT'  && budget > 3000  && budget <= 6000) ||
-        (filterBudget === '> 6 000 DT'      && budget > 6000);
-
-      const dur = p.duration || '';
-      const durOk =
-        filterDur === 'Tous' ||
-        dur.includes(filterDur.replace('Tous','').trim());
-
-      return budgetOk && durOk;
+      if (filterBudget === 'Tous') return true;
+      if (filterBudget === '< 1 000 DT') return budget < 1000;
+      if (filterBudget === '1 000–3 000 DT') return budget >= 1000 && budget <= 3000;
+      if (filterBudget === '3 000–6 000 DT') return budget > 3000 && budget <= 6000;
+      if (filterBudget === '> 6 000 DT') return budget > 6000;
+      return true;
     });
+    filtered = filtered.filter(p => {
+      if (filterDur === 'Tous') return true;
+      const dur = p.duration || '';
+      return dur.includes(filterDur.replace('Tous', '').trim());
+    });
+    if (search.trim()) {
+      const s = search.toLowerCase();
+      filtered = filtered.filter(p =>
+        p.title?.toLowerCase().includes(s) ||
+        p.description?.toLowerCase().includes(s) ||
+        p.category?.toLowerCase().includes(s)
+      );
+    }
+    return filtered;
   };
 
-  const displayedAi  = applyClientFilters(aiProjects);
-  const displayedAll = applyClientFilters(allProjects);
+  const displayedAll = applyFilters(allProjects);
 
   return (
     <div className="pst-wrapper">
-      {applySuccess && (
-        <div className="pst-toast">{applySuccess}</div>
-      )}
-
       <div className="pst-hero">
         <div className="pst-hero__content">
-          <h1 className="pst-hero__title">
-            Trouvez votre prochain <span>projet</span>
-          </h1>
-          <p className="pst-hero__sub">
-            Notre IA analyse votre profil et vous propose les missions les plus adaptées
-          </p>
+          <h1 className="pst-hero__title">Trouvez votre prochain <span>projet</span></h1>
+          <p className="pst-hero__sub">Notre IA analyse votre profil et vous propose les missions les plus adaptées</p>
           <div className="pst-search-bar">
-            <span className="pst-search-bar__icon">🔍</span>
-            <input
-              className="pst-search-bar__input"
-              placeholder="Rechercher par titre, compétence, technologie…"
-              value={search}
-              onChange={e => { setSearch(e.target.value); setActiveView('all'); }}
-            />
-            {search && (
-              <button className="pst-search-bar__clear" onClick={() => setSearch('')}>✕</button>
-            )}
+            <span className="pst-search-bar__icon"><Icons.Search /></span>
+            <input className="pst-search-bar__input" placeholder="Rechercher par titre, compétence..." value={search} onChange={e => setSearch(e.target.value)} />
+            {search && <button className="pst-search-bar__clear" onClick={() => setSearch('')}><Icons.X /></button>}
           </div>
         </div>
       </div>
 
       <div className="pst-filters">
         <div className="pst-filter-group">
-          <label className="pst-filter-label">Catégorie</label>
+          <label className="pst-filter-label"><Icons.Filter /> Catégorie</label>
           <div className="pst-chips">
             {CATEGORIES.map(cat => (
-              <button
-                key={cat}
-                className={`pst-chip${filterCat === cat ? ' pst-chip--active' : ''}`}
-                onClick={() => { setFilterCat(cat); setActiveView('all'); }}
-              >
-                {cat}
-              </button>
+              <button key={cat} onClick={() => setFilterCat(cat)} className={`pst-chip ${filterCat === cat ? 'pst-chip--active' : ''}`}>{cat}</button>
             ))}
           </div>
         </div>
-
         <div className="pst-filter-row">
           <div className="pst-filter-group">
-            <label className="pst-filter-label">Budget</label>
+            <label className="pst-filter-label"><Icons.Price /> Budget</label>
             <div className="pst-chips">
-              {BUDGETS.map(b => (
-                <button
-                  key={b}
-                  className={`pst-chip${filterBudget === b ? ' pst-chip--active' : ''}`}
-                  onClick={() => setFilterBudget(b)}
-                >
-                  {b}
-                </button>
-              ))}
+              {BUDGETS.map(b => (<button key={b} onClick={() => setFilterBudget(b)} className={`pst-chip ${filterBudget === b ? 'pst-chip--active' : ''}`}>{b}</button>))}
             </div>
           </div>
-
           <div className="pst-filter-group">
-            <label className="pst-filter-label">Durée</label>
+            <label className="pst-filter-label"><Icons.Clock /> Durée</label>
             <div className="pst-chips">
-              {DURATIONS.map(d => (
-                <button
-                  key={d}
-                  className={`pst-chip${filterDur === d ? ' pst-chip--active' : ''}`}
-                  onClick={() => setFilterDur(d)}
-                >
-                  {d}
-                </button>
-              ))}
+              {DURATIONS.map(d => (<button key={d} onClick={() => setFilterDur(d)} className={`pst-chip ${filterDur === d ? 'pst-chip--active' : ''}`}>{d}</button>))}
             </div>
           </div>
         </div>
       </div>
 
+      {/* ==================== BOUTONS POUR CHANGER DE VUE ==================== */}
       <div className="pst-view-toggle">
         <button
-          className={`pst-view-btn${activeView === 'ai' ? ' pst-view-btn--active' : ''}`}
-          onClick={() => setActiveView('ai')}
-        >
-          ✦ Recommandés par IA
-          {aiProjects.length > 0 && (
-            <span className="pst-view-count">{displayedAi.length}</span>
-          )}
-        </button>
-        <button
-          className={`pst-view-btn${activeView === 'all' ? ' pst-view-btn--active' : ''}`}
+          className={`pst-view-btn ${activeView === 'all' ? 'pst-view-btn--active' : ''}`}
           onClick={() => setActiveView('all')}
         >
-          📋 Tous les projets
-          {allProjects.length > 0 && (
-            <span className="pst-view-count">{displayedAll.length}</span>
-          )}
+          <Icons.Search />
+          Tous les projets
+          <span className="pst-view-count">{displayedAll.length}</span>
+        </button>
+        <button
+          className={`pst-view-btn ${activeView === 'ai' ? 'pst-view-btn--active' : ''}`}
+          onClick={() => setActiveView('ai')}
+        >
+          <Icons.Sparkles />
+          Recommandés par IA
+          <span className="pst-view-count">{aiProjects.length}</span>
         </button>
       </div>
 
-      {activeView === 'ai' && (
-        <div className="pst-section">
-          <div className="pst-section__header">
-            <div className="pst-ai-header">
-              <div className="pst-ai-header__icon">🤖</div>
-              <div>
-                <h2 className="pst-ai-header__title">Recommandations IA personnalisées</h2>
-                <p className="pst-ai-header__sub">
-                  Basées sur vos compétences, votre domaine et vos préférences de mission
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {loadingAi ? (
-            <div className="pst-loading">
-              <div className="pst-loading__spinner" />
-              <div className="pst-loading__text">
-                <strong>L'IA analyse votre profil…</strong>
-                <span>Recherche des meilleures opportunités</span>
-              </div>
-            </div>
-          ) : errorAi ? (
-            <div className="pst-error">
-              <span>⚠️</span>
-              <div>
-                <div>{errorAi}</div>
-                <button className="pst-retry-btn" onClick={fetchAiRecommendations}>
-                  Réessayer
-                </button>
-              </div>
-            </div>
-          ) : displayedAi.length === 0 ? (
-            <div className="pst-empty">
-              <div className="pst-empty__icon">🤖</div>
-              <h3 className="pst-empty__title">Aucune recommandation disponible</h3>
-              <p className="pst-empty__sub">
-                Complétez votre profil pour recevoir des recommandations personnalisées
-              </p>
-            </div>
-          ) : (
-            <div className="pst-projects-grid">
-              {displayedAi.map((p, i) => (
-                <ProjectCard
-                  key={p.id}
-                  project={p}
-                  onApply={() => setApplyModal(p)}
-                  aiScore={p.matchScore}
-                  rank={i + 1}
-                  isAi
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
+      {/* ==================== VUE : TOUS LES PROJETS ==================== */}
       {activeView === 'all' && (
         <div className="pst-section">
           <div className="pst-section__header">
-            <h2 className="pst-section__title">
-              {search
-                ? `Résultats pour "${search}"`
-                : 'Tous les projets disponibles'}
-            </h2>
-            <span className="pst-section__count">
-              {displayedAll.length} projet(s)
-            </span>
+            <h2 className="pst-section__title">{search ? `Résultats pour "${search}"` : 'Tous les projets disponibles'}</h2>
           </div>
 
           {loadingAll ? (
-            <div className="pst-loading">
-              <div className="pst-loading__spinner" />
-              <span>Chargement des projets…</span>
-            </div>
+            <div className="pst-loading"><Icons.Loading /><span>Chargement des projets...</span></div>
           ) : errorAll ? (
-            <div className="pst-error">
-              <span>⚠️</span>
-              <div>
-                <div>{errorAll}</div>
-                <button className="pst-retry-btn" onClick={fetchAllProjects}>
-                  Réessayer
-                </button>
-              </div>
-            </div>
+            <div className="pst-error"><Icons.Alert /><div>{errorAll}</div></div>
           ) : displayedAll.length === 0 ? (
-            <div className="pst-empty">
-              <div className="pst-empty__icon">📭</div>
-              <h3 className="pst-empty__title">Aucun projet trouvé</h3>
-              <p className="pst-empty__sub">Essayez de modifier vos filtres</p>
-            </div>
+            <div className="pst-empty"><Icons.Briefcase /><h3>Aucun projet trouvé</h3><p>Essayez de modifier vos filtres</p></div>
           ) : (
             <div className="pst-projects-grid">
               {displayedAll.map(p => (
-                <ProjectCard
-                  key={p.id}
-                  project={p}
-                  onApply={() => setApplyModal(p)}
-                />
+                <div key={p.id} className="pst-card">
+                  <div className="pst-card__header">
+                    <span className="pst-card__category">{p.category}</span>
+                    {p.duration && <span className="pst-card__duration"><Icons.Clock /> {p.duration}</span>}
+                  </div>
+                  <h3 className="pst-card__title">{p.title}</h3>
+                  {p.description && <p className="pst-card__desc">{p.description.substring(0, 100)}...</p>}
+                  <div className="pst-card__footer">
+                    <div className="pst-card__budget">
+                      <span className="pst-card__budget-val"><Icons.Price /> {formatCurrency(p.budget)}</span>
+                    </div>
+                    <button className="pst-card__apply-btn" onClick={() => setApplyModal(p)}>Postuler <Icons.Send /></button>
+                  </div>
+                </div>
               ))}
             </div>
           )}
         </div>
       )}
 
+      {/* ==================== VUE : RECOMMANDATIONS IA ==================== */}
+      {activeView === 'ai' && (
+        <div className="pst-section">
+          <div className="pst-section__header">
+            <h2 className="pst-section__title">
+              <Icons.Sparkles /> Projets recommandés pour vous
+            </h2>
+          </div>
+
+          {loadingAi ? (
+            <div className="pst-loading"><Icons.Loading /><span>L'IA analyse votre profil...</span></div>
+          ) : errorAi ? (
+            <div className="pst-error"><Icons.Alert /><div>{errorAi}</div></div>
+          ) : aiProjects.length === 0 ? (
+            <div className="pst-empty">
+              <Icons.Sparkles />
+              <h3>Aucune recommandation IA</h3>
+              <p>Complétez votre profil (compétences, domaine, TJM) pour recevoir des recommandations personnalisées</p>
+            </div>
+          ) : (
+            <div className="pst-projects-grid">
+              {aiProjects.map((p, idx) => (
+                <div key={p.id} className="pst-card pst-card--ai">
+                  <div className="pst-card__rank">#{idx + 1}</div>
+                  <div className="pst-card__header">
+                    <span className="pst-card__category">{p.category}</span>
+                    {p.duration && <span className="pst-card__duration"><Icons.Clock /> {p.duration}</span>}
+                  </div>
+                  <h3 className="pst-card__title">{p.title}</h3>
+                  {p.description && <p className="pst-card__desc">{p.description.substring(0, 100)}...</p>}
+                  <div className="pst-card__footer">
+                    <div className="pst-card__budget">
+                      <span className="pst-card__budget-val"><Icons.Price /> {formatCurrency(p.budget)}</span>
+                    </div>
+                    <button className="pst-card__apply-btn" onClick={() => setApplyModal(p)}>Postuler <Icons.Send /></button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Modal de candidature */}
       {applyModal && (
         <div className="pst-modal-overlay" onClick={() => setApplyModal(null)}>
           <div className="pst-modal" onClick={e => e.stopPropagation()}>
             <div className="pst-modal__header">
-              <div>
-                <h2 className="pst-modal__title">Postuler au projet</h2>
-                <p className="pst-modal__sub">Envoyez votre meilleure proposition</p>
-              </div>
-              <button className="pst-modal__close" onClick={() => setApplyModal(null)}>✕</button>
+              <div><h2 className="pst-modal__title">Postuler au projet</h2><p className="pst-modal__sub">Envoyez votre meilleure proposition</p></div>
+              <button className="pst-modal__close" onClick={() => setApplyModal(null)}><Icons.X /></button>
             </div>
-
             <div className="pst-modal__project-preview">
               <div className="pst-modal__project-cat">{applyModal.category}</div>
               <div className="pst-modal__project-title">{applyModal.title}</div>
-              <div className="pst-modal__project-info">
-                <span>💰 Budget : <strong>{applyModal.budget} DT</strong></span>
-                {applyModal.deadline && (
-                  <span>📅 Deadline : {new Date(applyModal.deadline).toLocaleDateString('fr-FR')}</span>
-                )}
-              </div>
+              <div className="pst-modal__project-info"><span><Icons.Price /> Budget : <strong>{formatCurrency(applyModal.budget)}</strong></span></div>
             </div>
-
             <div className="pst-modal__body">
               <div className="pst-modal__field">
                 <label className="pst-modal__label">Votre prix proposé (DT) <span>*</span></label>
-                <input
-                  className="pst-modal__input"
-                  type="number"
-                  placeholder={`Suggestion : ${Math.round(applyModal.budget * 0.9)}`}
-                  value={applyPrice}
-                  onChange={e => setApplyPrice(e.target.value)}
-                />
+                <input className="pst-modal__input" type="number" placeholder={`Suggestion : ${Math.round(applyModal.budget * 0.9)}`} value={applyPrice} onChange={e => setApplyPrice(e.target.value)} />
               </div>
               <div className="pst-modal__field">
                 <label className="pst-modal__label">Message de motivation <span>*</span></label>
-                <textarea
-                  className="pst-modal__input pst-modal__textarea"
-                  placeholder="Expliquez pourquoi vous êtes le candidat idéal, vos expériences similaires, votre approche…"
-                  rows={5}
-                  value={applyMsg}
-                  onChange={e => setApplyMsg(e.target.value)}
-                />
-                <span className="pst-modal__hint">
-                  {applyMsg.length}/500 caractères
-                </span>
+                <textarea className="pst-modal__input pst-modal__textarea" rows={4} placeholder="Expliquez pourquoi vous êtes le candidat idéal..." value={applyMsg} onChange={e => setApplyMsg(e.target.value)} />
               </div>
             </div>
-
             <div className="pst-modal__actions">
-              <button className="pst-btn-outline" onClick={() => setApplyModal(null)}>
-                Annuler
-              </button>
-              <button
-                className="pst-btn-primary"
-                onClick={handleApply}
-                disabled={!applyPrice || !applyMsg || applying}
-              >
-                {applying
-                  ? <><span className="pst-btn-spinner" /> Envoi…</>
-                  : '🚀 Envoyer ma proposal'}
-              </button>
+              <button className="pst-btn-outline" onClick={() => setApplyModal(null)}>Annuler</button>
+              <button className="pst-btn-primary" onClick={handleApply} disabled={!applyPrice || !applyMsg || applying}>{applying ? <Icons.Loading /> : <><Icons.Send /> Envoyer</>}</button>
             </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ProjectCard({ project: p, onApply, aiScore, rank, isAi }) {
-  const [expanded, setExpanded] = useState(false);
-
-  const budgetNum = Number(p.budget);
-  const scoreColor =
-    aiScore >= 90 ? '#16a34a' :
-    aiScore >= 75 ? '#1a56db' :
-    aiScore >= 60 ? '#f59e0b' : '#94a3b8';
-
-  return (
-    <div className={`pst-card${isAi ? ' pst-card--ai' : ''}`}>
-      {isAi && rank <= 3 && (
-        <div className="pst-card__rank">
-          {rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉'}
-        </div>
-      )}
-
-      {aiScore != null && (
-        <div className="pst-card__ai-score" style={{ '--score-color': scoreColor }}>
-          <div className="pst-card__ai-score-circle">
-            <svg viewBox="0 0 36 36">
-              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" strokeWidth="3" />
-              <circle
-                cx="18" cy="18" r="15.9" fill="none"
-                stroke={scoreColor} strokeWidth="3"
-                strokeDasharray={`${aiScore} 100`}
-                strokeLinecap="round"
-                transform="rotate(-90 18 18)"
-              />
-            </svg>
-            <span className="pst-card__ai-score-val">{aiScore}%</span>
-          </div>
-          <span className="pst-card__ai-score-label">Match IA</span>
-        </div>
-      )}
-
-      <div className="pst-card__header">
-        <span className="pst-card__category">{p.category}</span>
-        {p.duration && (
-          <span className="pst-card__duration">⏱ {p.duration}</span>
-        )}
-      </div>
-
-      <h3 className="pst-card__title">{p.title}</h3>
-
-      {p.description && (
-        <p className={`pst-card__desc${expanded ? ' pst-card__desc--expanded' : ''}`}>
-          {p.description}
-        </p>
-      )}
-      {p.description && p.description.length > 120 && (
-        <button className="pst-card__expand" onClick={() => setExpanded(e => !e)}>
-          {expanded ? 'Voir moins ↑' : 'Voir plus ↓'}
-        </button>
-      )}
-
-      {p.skills && p.skills.length > 0 && (
-        <div className="pst-card__skills">
-          {p.skills.slice(0, 5).map(s => (
-            <span key={s} className="pst-card__skill">{s}</span>
-          ))}
-          {p.skills.length > 5 && (
-            <span className="pst-card__skill pst-card__skill--more">+{p.skills.length - 5}</span>
-          )}
-        </div>
-      )}
-
-      <div className="pst-card__footer">
-        <div className="pst-card__budget">
-          <span className="pst-card__budget-val">{budgetNum.toLocaleString('fr-FR')} DT</span>
-          {p.deadline && (
-            <span className="pst-card__deadline">
-              📅 {new Date(p.deadline).toLocaleDateString('fr-FR')}
-            </span>
-          )}
-        </div>
-        <button className="pst-card__apply-btn" onClick={onApply}>
-          Postuler →
-        </button>
-      </div>
-
-      {isAi && p.aiReason && (
-        <div className="pst-card__ai-reason">
-          <span>✦</span>
-          <span>{p.aiReason}</span>
         </div>
       )}
     </div>

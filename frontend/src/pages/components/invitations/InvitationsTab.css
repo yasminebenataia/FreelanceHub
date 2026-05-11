@@ -1,46 +1,49 @@
-/* InvitationsTab.css - Styles pour le composant InvitationsTab */
-
-/* Conteneur principal */
+/* InvitationsTab.css */
 .invitations-tab {
   width: 100%;
-  max-width: 100%;
   animation: invitationsFadeIn 0.4s ease;
 }
 
 @keyframes invitationsFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* Toast notifications */
+.invitations-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 3rem;
+  color: #64748b;
+}
+
+.invitations-loading svg {
+  width: 24px;
+  height: 24px;
+  animation: invitationsSpin 0.8s linear infinite;
+}
+
+@keyframes invitationsSpin {
+  to { transform: rotate(360deg); }
+}
+
 .invitations-toast {
   position: fixed;
   top: 80px;
   right: 20px;
   z-index: 1000;
-  padding: 0.85rem 1.25rem;
+  padding: 12px 20px;
   border-radius: 12px;
   font-size: 0.875rem;
   font-weight: 500;
   animation: invitationsSlideIn 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
 @keyframes invitationsSlideIn {
-  from {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 .invitations-toast--success {
@@ -53,7 +56,6 @@
   color: white;
 }
 
-/* Header */
 .invitations-header {
   display: flex;
   align-items: center;
@@ -86,7 +88,6 @@
   margin-top: 4px;
 }
 
-/* Stats cards */
 .invitations-stats {
   display: flex;
   gap: 0.75rem;
@@ -100,12 +101,6 @@
   border: 1.5px solid #e2e8f0;
   border-radius: 12px;
   padding: 0.7rem 1rem;
-  transition: all 0.2s;
-}
-
-.invitations-stat:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .invitations-stat--pending {
@@ -132,7 +127,6 @@
   color: #94a3b8;
 }
 
-/* Filters */
 .invitations-filters {
   margin-bottom: 1.5rem;
   padding: 0 0.5rem;
@@ -158,15 +152,9 @@
   gap: 6px;
 }
 
-.invitations-chip__icon svg {
-  width: 14px;
-  height: 14px;
-}
-
 .invitations-chip:hover {
   border-color: #1a56db;
   color: #1a56db;
-  transform: translateY(-1px);
 }
 
 .invitations-chip--active {
@@ -176,43 +164,16 @@
 }
 
 .invitations-chip__count {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgba(0,0,0,0.1);
   padding: 0px 6px;
   border-radius: 100px;
   font-size: 0.7rem;
-  margin-left: 4px;
 }
 
 .invitations-chip--active .invitations-chip__count {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255,255,255,0.2);
 }
 
-/* Loading state */
-.invitations-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 3rem;
-  color: #64748b;
-  background: white;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-}
-
-.invitations-loading svg {
-  width: 24px;
-  height: 24px;
-  animation: invitationsSpin 0.8s linear infinite;
-}
-
-@keyframes invitationsSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Empty state */
 .invitations-empty {
   text-align: center;
   padding: 3rem 2rem;
@@ -221,14 +182,11 @@
   border: 1px solid #e2e8f0;
 }
 
-.invitations-empty__icon {
-  margin-bottom: 1rem;
-}
-
 .invitations-empty__icon svg {
   width: 48px;
   height: 48px;
   color: #94a3b8;
+  margin-bottom: 1rem;
 }
 
 .invitations-empty__title {
@@ -243,7 +201,6 @@
   color: #94a3b8;
 }
 
-/* Invitations list */
 .invitations-list {
   display: flex;
   flex-direction: column;
@@ -251,19 +208,17 @@
   padding: 0 0.5rem;
 }
 
-/* Invitation card */
 .invitations-card {
   background: white;
   border: 1.5px solid #e2e8f0;
   border-radius: 16px;
   padding: 1.25rem;
   transition: all 0.3s;
-  cursor: pointer;
 }
 
 .invitations-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
 }
 
 .invitations-card--pending {
@@ -281,7 +236,6 @@
   background: #fef2f2;
 }
 
-/* Card header */
 .invitations-card__header {
   display: flex;
   align-items: center;
@@ -310,23 +264,21 @@
   margin: 0;
 }
 
-/* Status badge */
 .invitations-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
   border-radius: 100px;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 600;
 }
 
 .invitations-status svg {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }
 
-/* Client info */
 .invitations-card__client {
   margin-bottom: 0.75rem;
   display: flex;
@@ -346,7 +298,6 @@
   color: #1a56db;
 }
 
-/* Message */
 .invitations-card__message {
   background: #f8fafc;
   padding: 0.85rem;
@@ -371,7 +322,29 @@
   margin: 0;
 }
 
-/* Card footer */
+.invitations-card__details {
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.invitations-detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 0.75rem;
+}
+
+.invitations-detail-label {
+  color: #64748b;
+}
+
+.invitations-detail-value {
+  font-weight: 600;
+  color: #0f172a;
+}
+
 .invitations-card__footer {
   display: flex;
   align-items: center;
@@ -395,28 +368,48 @@
   height: 14px;
 }
 
-/* Action buttons */
 .invitations-card__actions {
   display: flex;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .invitations-btn {
-  padding: 6px 14px;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
   border: none;
 }
 
 .invitations-btn svg {
   width: 14px;
   height: 14px;
+}
+
+.invitations-btn--details {
+  background: #eff6ff;
+  color: #1a56db;
+}
+
+.invitations-btn--details:hover {
+  background: #1a56db;
+  color: white;
+}
+
+.invitations-btn--pdf {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.invitations-btn--pdf:hover {
+  background: #d97706;
+  color: white;
 }
 
 .invitations-btn--accept {
@@ -427,7 +420,6 @@
 .invitations-btn--accept:hover:not(:disabled) {
   background: #16a34a;
   color: white;
-  transform: translateY(-1px);
 }
 
 .invitations-btn--refuse {
@@ -438,17 +430,14 @@
 .invitations-btn--refuse:hover:not(:disabled) {
   background: #dc2626;
   color: white;
-  transform: translateY(-1px);
 }
 
 .invitations-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-  transform: none;
 }
 
-/* Responsive */
-@media (max-width: 968px) {
+@media (max-width: 768px) {
   .invitations-header {
     flex-direction: column;
     align-items: flex-start;
@@ -476,29 +465,5 @@
   .invitations-card__actions {
     width: 100%;
     justify-content: flex-end;
-  }
-}
-
-@media (max-width: 640px) {
-  .invitations-filter-chips {
-    gap: 6px;
-  }
-
-  .invitations-chip {
-    padding: 4px 12px;
-    font-size: 0.7rem;
-  }
-
-  .invitations-card {
-    padding: 1rem;
-  }
-
-  .invitations-card__project h3 {
-    font-size: 0.9rem;
-  }
-
-  .invitations-btn {
-    padding: 5px 12px;
-    font-size: 0.7rem;
   }
 }

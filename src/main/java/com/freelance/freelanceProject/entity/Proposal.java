@@ -6,7 +6,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "proposals")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -32,7 +33,7 @@ public class Proposal {
 
     @Column(nullable = false, length = 20)
     @Builder.Default
-    private String status = "PENDING"; // PENDING, ACCEPTED, REJECTED
+    private String status = "PENDING";
 
     @Builder.Default
     @Column(name = "created_at", updatable = false)
@@ -41,6 +42,6 @@ public class Proposal {
     @PrePersist
     protected void onCreate() {
         if (createdAt == null) createdAt = LocalDateTime.now();
-        if (status    == null) status    = "PENDING";
+        if (status == null) status = "PENDING";
     }
 }

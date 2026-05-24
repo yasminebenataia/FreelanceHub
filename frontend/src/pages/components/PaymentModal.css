@@ -1,0 +1,835 @@
+/* PaymentModal.css - Design professionnel avec SVG uniquement */
+
+/* ==================== OVERLAY ==================== */
+.payment-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==================== MODAL CONTAINER ==================== */
+.payment-modal {
+  background: #ffffff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==================== HEADER ==================== */
+.payment-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 1.75rem;
+  background: linear-gradient(135deg, #1a365d 0%, #2b4c7c 100%);
+  color: #ffffff;
+  position: relative;
+}
+
+.payment-modal-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #d4af37, #f0d878, #d4af37);
+}
+
+.payment-modal-header__left {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.payment-modal-header__icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.payment-modal-header__icon svg {
+  width: 22px;
+  height: 22px;
+  color: #d4af37;
+}
+
+.payment-modal-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.payment-modal-header__subtitle {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.payment-modal-header__subtitle::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: #16a34a;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.payment-modal-close {
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.payment-modal-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.payment-modal-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ==================== BODY ==================== */
+.payment-modal-body {
+  padding: 1.75rem;
+}
+
+/* ==================== MONTANT ==================== */
+.payment-amount {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+  border: 1px solid #e2e8f0;
+}
+
+.payment-amount__label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.payment-amount__label svg {
+  width: 20px;
+  height: 20px;
+  color: #d4af37;
+}
+
+.payment-amount__value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #1a365d;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.payment-amount__currency {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #d4af37;
+  text-transform: uppercase;
+}
+
+/* ==================== MÉTHODES DE PAIEMENT ==================== */
+.payment-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem;
+  margin-bottom: 1.75rem;
+}
+
+.method-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 1.125rem 0.75rem;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.method-btn:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+  transform: translateY(-2px);
+}
+
+.method-btn.active {
+  background: linear-gradient(135deg, #1a365d 0%, #2b4c7c 100%);
+  border-color: #d4af37;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(26, 54, 93, 0.2);
+}
+
+.method-btn__icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.method-btn__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.method-btn__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.method-btn__check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  background: #d4af37;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: scaleIn 0.2s ease-out;
+}
+
+.method-btn__check svg {
+  width: 12px;
+  height: 12px;
+  color: #1a365d;
+  stroke-width: 3;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+/* ==================== FORMULAIRE ==================== */
+.payment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.form-label svg {
+  width: 16px;
+  height: 16px;
+  color: #94a3b8;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  background: #ffffff;
+  color: #1e293b;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.form-input::placeholder {
+  color: #94a3b8;
+}
+
+.form-input:focus {
+  border-color: #d4af37;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+}
+
+.form-input:hover {
+  border-color: #cbd5e1;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* ==================== CARTES DE DÉMONSTRATION ==================== */
+.demo-cards {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+  border-radius: 14px;
+  border: 1.5px solid #dcfce7;
+}
+
+.demo-cards__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #16a34a;
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.demo-cards__header svg {
+  width: 16px;
+  height: 16px;
+}
+
+.demo-cards__list {
+  display: flex;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.demo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.625rem 0.875rem;
+  background: #ffffff;
+  border: 1.5px solid #d4af37;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 110px;
+}
+
+.demo-card:hover {
+  background: linear-gradient(135deg, #1a365d 0%, #2b4c7c 100%);
+  border-color: #1a365d;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(26, 54, 93, 0.15);
+}
+
+.demo-card__brand {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.demo-card__number {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #64748b;
+  font-family: 'Courier New', monospace;
+}
+
+.demo-card:hover .demo-card__number {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ==================== BANQUES ==================== */
+.banks-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.625rem;
+}
+
+.bank-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.875rem 0.5rem;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  min-height: 70px;
+  justify-content: center;
+}
+
+.bank-btn:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+.bank-btn.active {
+  background: linear-gradient(135deg, #1a365d 0%, #2b4c7c 100%);
+  border-color: #d4af37;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(26, 54, 93, 0.15);
+}
+
+.bank-btn__logo {
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #1a365d;
+}
+
+.bank-btn.active .bank-btn__logo {
+  color: #d4af37;
+}
+
+.bank-btn__name {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.bank-btn.active .bank-btn__name {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.bank-btn__check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  background: #d4af37;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: scaleIn 0.2s ease-out;
+}
+
+.bank-btn__check svg {
+  width: 10px;
+  height: 10px;
+  color: #1a365d;
+  stroke-width: 3;
+}
+
+/* ==================== INFOS BANCAIRES ==================== */
+.bank-info {
+  margin-top: 0.5rem;
+  padding: 1.125rem;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-radius: 14px;
+  border: 1.5px solid #fde68a;
+}
+
+.bank-info__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #92400e;
+  margin-bottom: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bank-info__header svg {
+  width: 16px;
+  height: 16px;
+}
+
+.bank-info__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed #fde68a;
+}
+
+.bank-info__row:last-child {
+  border-bottom: none;
+}
+
+.bank-info__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #a16207;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.bank-info__value {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #92400e;
+  font-family: 'Courier New', monospace;
+}
+
+.bank-info__value--highlight {
+  background: #ffffff;
+  padding: 0.25rem 0.625rem;
+  border-radius: 6px;
+  border: 1px solid #fde68a;
+}
+
+/* ==================== ERREUR ==================== */
+.payment-error {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.125rem;
+  background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+  border: 1.5px solid #fecaca;
+  border-radius: 12px;
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 500;
+  animation: shake 0.4s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.payment-error__icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.payment-error__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==================== ACTIONS ==================== */
+.payment-actions {
+  display: flex;
+  gap: 0.875rem;
+  margin-top: 0.5rem;
+}
+
+.btn-secondary {
+  flex: 1;
+  padding: 0.875rem 1.25rem;
+  background: transparent;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #64748b;
+  font-family: inherit;
+}
+
+.btn-secondary:hover {
+  border-color: #d4af37;
+  color: #d4af37;
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.btn-primary {
+  flex: 2;
+  padding: 0.875rem 1.25rem;
+  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+  border: none;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: inherit;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(22, 163, 74, 0.3);
+  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn-primary__spinner {
+  width: 20px;
+  height: 20px;
+  animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ==================== FOOTER ==================== */
+.payment-modal-footer {
+  padding: 1.125rem 1.75rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border-top: 1px solid #e2e8f0;
+}
+
+.payment-secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.payment-secure__item {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.payment-secure__item svg {
+  width: 14px;
+  height: 14px;
+  color: #94a3b8;
+}
+
+.payment-secure__divider {
+  width: 4px;
+  height: 4px;
+  background: #cbd5e1;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 640px) {
+  .payment-modal-overlay {
+    padding: 0.5rem;
+    align-items: flex-end;
+  }
+
+  .payment-modal {
+    border-radius: 20px 20px 0 0;
+    max-height: 95vh;
+    animation: slideUpMobile 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideUpMobile {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .payment-modal-header {
+    padding: 1.25rem;
+  }
+
+  .payment-modal-body {
+    padding: 1.25rem;
+  }
+
+  .payment-amount {
+    flex-direction: column;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  .payment-amount__value {
+    font-size: 1.5rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .banks-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .payment-actions {
+    flex-direction: column;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+
+  .payment-secure {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .payment-secure__divider {
+    display: none;
+  }
+}
+
+/* ==================== SCROLLBAR ==================== */
+.payment-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.payment-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.payment-modal::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.payment-modal::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+
+/* ==================== STYLES POUR CONTRATS PAYÉS (ClientDashboard) ==================== */
+
+.cd-contract-card--paid {
+  border: 2px solid #16a34a;
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+}
+
+.cd-contract-card__paid-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+  border: 1.5px solid #86efac;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #16a34a;
+  margin: 0.75rem 0;
+  animation: scaleIn 0.3s ease-out;
+}
+
+.cd-contract-card__paid-badge svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.5;
+}
+
+.cd-btn-sm--success {
+  background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+  border: 1.5px solid #86efac;
+  color: #16a34a;
+  cursor: default;
+  opacity: 0.9;
+}
+
+.cd-btn-sm--success svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+
+/* Animation pour le badge payé */
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Hover effect pour contrat payé */
+.cd-contract-card--paid:hover {
+  box-shadow: 0 4px 20px rgba(22, 163, 74, 0.15);
+}

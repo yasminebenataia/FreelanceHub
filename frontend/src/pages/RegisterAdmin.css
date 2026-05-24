@@ -1,0 +1,170 @@
+/*
+ * RegisterAdmin.css
+ * Importez LoginPage.css en premier dans RegisterAdmin.jsx,
+ * puis ce fichier pour les overrides spécifiques.
+ */
+
+/* ── Page root ───────────────────────────────────────────────────── */
+.admin-register-page {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 20% 30%, #0a2540 0%, #0a1a2e 50%, #061220 100%);
+  font-family: 'Inter', sans-serif;
+  position: relative;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+@media (max-width: 968px) {
+  .admin-register-page { cursor: auto; }
+}
+
+/* ── Icône admin dorée ───────────────────────────────────────────── */
+.admin-register-page .admin-icon {
+  background: linear-gradient(135deg, rgba(212,175,55,0.25), rgba(212,175,55,0.08)) !important;
+  box-shadow: 0 0 30px rgba(212,175,55,0.2);
+}
+.admin-register-page .admin-icon svg {
+  color: #d4af37 !important;
+  filter: drop-shadow(0 0 8px rgba(212,175,55,0.6));
+}
+
+/* ── Barre de dégradé admin ──────────────────────────────────────── */
+.admin-register-page .login-card__gradient-bg {
+  background: linear-gradient(90deg, #d4af37, #b8941f, #d4af37, #f3e5ab);
+  background-size: 300% 100%;
+  animation: gradientMove 4s ease infinite;
+}
+@keyframes gradientMove {
+  0%,100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+/* ── Bouton principal : doré ─────────────────────────────────────── */
+.admin-register-page .login-btn-primary {
+  background: linear-gradient(135deg, #b8941f, #d4af37);
+  color: #0a1628;
+  font-weight: 700;
+}
+.admin-register-page .login-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 10px 25px rgba(212,175,55,0.45);
+  transform: translateY(-3px);
+}
+
+/* ── Progress bar 2 étapes ───────────────────────────────────────── */
+.ar-progress {
+  margin-bottom: 1.5rem;
+}
+.ar-progress__bar {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.ar-progress__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #d4af37, #f3e5ab);
+  border-radius: 6px;
+  transition: width 0.5s cubic-bezier(0.34,1.2,0.64,1);
+}
+.ar-progress__steps {
+  display: flex;
+  justify-content: space-between;
+}
+.ar-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+.ar-step__dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #94a3b8;
+  transition: all 0.3s;
+}
+.ar-step__dot svg { width: 14px; height: 14px; }
+.ar-step.active .ar-step__dot {
+  border-color: #d4af37;
+  background: linear-gradient(135deg, #d4af37, #f3e5ab);
+  color: #0a1628;
+  box-shadow: 0 4px 12px rgba(212,175,55,0.35);
+}
+.ar-step.done .ar-step__dot {
+  border-color: #10b981;
+  background: #10b981;
+  color: white;
+}
+.ar-step__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ar-step.active .ar-step__label { color: #d4af37; }
+.ar-step.done  .ar-step__label { color: #10b981; }
+
+/* ── Checklist des privilèges ────────────────────────────────────── */
+.admin-privileges {
+  margin: 1.5rem 0;
+  background: rgba(212,175,55,0.06);
+  border: 1px solid rgba(212,175,55,0.15);
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+.admin-privileges__title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #d4af37;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+.admin-privilege-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.65);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.admin-privilege-item:last-child { border-bottom: none; }
+.admin-privilege-item svg {
+  width: 16px;
+  height: 16px;
+  color: #10b981;
+  flex-shrink: 0;
+}
+
+/* ── Warning sécurité (réutilisé depuis LoginAdmin) ──────────────── */
+.admin-security-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: rgba(212,175,55,0.07);
+  border: 1px solid rgba(212,175,55,0.25);
+  border-left: 3px solid #d4af37;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-top: 1.5rem;
+}
+.admin-security-warning svg {
+  width: 20px; height: 20px; color: #d4af37; flex-shrink: 0; margin-top: 2px;
+}
+.admin-security-warning strong {
+  display: block; font-size: 0.85rem; font-weight: 700; color: #d4af37; margin-bottom: 4px;
+}
+.admin-security-warning p {
+  font-size: 0.78rem; color: rgba(255,255,255,0.55); line-height: 1.5; margin: 0;
+}

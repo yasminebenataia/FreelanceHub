@@ -1,0 +1,94 @@
+/*
+ * LoginAdmin.css
+ * Réutilise toutes les classes de LoginPage.css — copiez ce fichier
+ * dans le même dossier que LoginAdmin.jsx et importez LoginPage.css aussi,
+ * OU copiez le contenu de LoginPage.css ici.
+ *
+ * Ce fichier ajoute seulement les styles spécifiques à l'admin.
+ */
+
+/* ── Surcharge : icône admin en doré vif ─────────────────────────── */
+.admin-icon {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.1)) !important;
+  box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+}
+
+.admin-icon svg {
+  color: #d4af37 !important;
+  filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.6));
+}
+
+/* ── Bandeau d'avertissement sécurité (côté gauche) ─────────────── */
+.admin-security-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: rgba(212, 175, 55, 0.07);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-left: 3px solid #d4af37;
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-top: 2rem;
+}
+
+.admin-security-warning svg {
+  width: 20px;
+  height: 20px;
+  color: #d4af37;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.admin-security-warning strong {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #d4af37;
+  margin-bottom: 4px;
+}
+
+.admin-security-warning p {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ── Barre de dégradé admin (rouge + doré au lieu de bleu + doré) ── */
+.admin-login-page .login-card__gradient-bg {
+  background: linear-gradient(90deg, #d4af37, #b8941f, #d4af37, #f3e5ab);
+  background-size: 300% 100%;
+  animation: gradientMove 4s ease infinite;
+}
+
+@keyframes gradientMove {
+  0%, 100% { background-position: 0% 50%; }
+  50%       { background-position: 100% 50%; }
+}
+
+/* ── Bouton login admin : couleur dorée au lieu de bleu ─────────── */
+.admin-login-page .login-btn-primary {
+  background: linear-gradient(135deg, #b8941f, #d4af37);
+  color: #0a1628;
+  font-weight: 700;
+}
+
+.admin-login-page .login-btn-primary:hover:not(:disabled) {
+  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.45);
+  transform: translateY(-3px);
+}
+
+/* ── S'assure que la page hérite du fond sombre de login-page ─────── */
+.admin-login-page {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 20% 30%, #0a2540 0%, #0a1a2e 50%, #061220 100%);
+  font-family: 'Inter', sans-serif;
+  position: relative;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+@media (max-width: 968px) {
+  .admin-login-page { cursor: auto; }
+  .admin-security-warning { margin-top: 1.5rem; }
+}

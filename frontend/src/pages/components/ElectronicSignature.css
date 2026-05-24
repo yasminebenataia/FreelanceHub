@@ -1,0 +1,102 @@
+/* ElectronicSignature.css */
+.electronic-signature {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  border: 2px solid #e2e8f0;
+}
+
+.btn-sign {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, #1a56db, #1e40af);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-sign:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(26, 86, 219, 0.3);
+}
+
+.otp-form {
+  text-align: center;
+}
+
+.otp-input {
+  width: 200px;
+  padding: 16px;
+  font-size: 24px;
+  text-align: center;
+  letter-spacing: 8px;
+  border: 2px solid #d4af37;
+  border-radius: 12px;
+  margin: 16px 0;
+}
+
+.otp-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2);
+}
+
+.signature-status.signed {
+  background: #f0fdf4;
+  border-color: #16a34a;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.signature-stamp {
+  display: inline-block;
+  background: #16a34a;
+  color: white;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 0.85rem;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.btn-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #fef3c7;
+  color: #d97706;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  margin-top: 12px;
+  transition: all 0.2s;
+}
+
+.btn-download:hover {
+  background: #d97706;
+  color: white;
+}
+
+.signature-success {
+  text-align: center;
+  padding: 20px;
+}
+
+.success-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.legal-info {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  color: #94a3b8;
+  text-align: center;
+}
